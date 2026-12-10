@@ -1,0 +1,81 @@
+# Prévision des retards de vols — Projet Data Mining (CRISP-DM)
+
+Module Machine Learning & Data Mining · Ingénieur Informatique GL · 4ème année · S1 · Équipe de 6
+
+**Objectif** : prédire, **avant le départ**, si un vol arrivera **en retard** (`class = 1` : retard à l'arrivée > 15 min) ou **à l'heure** (`class = 0`), puis exposer le modèle via une API et une interface Streamlit.
+
+| Livrable | Contenu | Phases CRISP-DM | Date de remise |
+|---|---|---|---|
+| 1 | Sujet, données, préparation, analyse descriptive, visualisation, clustering | 1, 2, 3 | 17 décembre 2026 |
+| 2 | Modèles de prédiction, choix justifié du modèle final, application | 4, 5, 6 | 23 janvier 2027 |
+
+Le cahier des charges complet se trouve dans [docs/](docs/).
+
+## Données
+
+> **Choix des données : lire [docs/decisions-donnees.md](docs/decisions-donnees.md)** (comparaison, expériences, décisions).
+
+- Vols : [US Flight Delays & On-Time Performance 2022-2026](https://www.kaggle.com/datasets/teddybrown414/us-flight-delays-and-on-time-performance-2022-2026) (Kaggle, BTS, CC0), années **2025 + 2026** (jan. 2025 → août 2026).
+- Météo : [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (CC BY 4.0), journalière, aéroports de départ et d'arrivée.
+- Cible `class` : `1` si retard à l'arrivée **> 15 min**, sinon `0`.
+
+## Structure du dépôt
+
+```
+DM-PROJECT/
+├── data/
+│   ├── raw/          # fichiers Kaggle bruts (non versionnés)
+│   ├── processed/    # fichiers intermédiaires (non versionnés)
+│   └── sample/       # échantillon final partagé avec l'équipe (.parquet)
+├── docs/             # cahier des charges
+├── notebooks/        # un notebook par étape (01_collecte, 02_exploration, ...)
+├── src/              # fonctions réutilisables (config, prétraitement, métriques)
+├── models/           # pipeline final (.joblib)
+├── app/              # api.py et app_streamlit.py
+├── reports/
+│   ├── figures/      # figures exportées par les notebooks
+│   └── latex/        # rapport LaTeX (une section par membre)
+├── requirements.txt
+└── README.md
+```
+
+## Installation
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux / macOS
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### Accès Kaggle
+
+Chaque membre utilise **son propre** jeton API Kaggle (kaggle.com → Settings → API → *Generate New Token*) :
+
+- placer le jeton dans `~/.kaggle/access_token` (Windows : `C:\Users\<vous>\.kaggle\access_token`),
+- ou définir la variable d'environnement `KAGGLE_API_TOKEN`.
+
+⚠️ Ne jamais versionner un jeton ou un fichier `kaggle.json` (déjà exclus par `.gitignore`).
+
+## Exécution
+
+Les notebooks s'exécutent **dans l'ordre de leur numéro** depuis le dossier `notebooks/`. Les constantes communes (`RANDOM_STATE = 42`, chemins, cible) sont définies dans [src/config.py](src/config.py).
+
+## Rapport
+
+Le rapport est rédigé en LaTeX dans [reports/latex/](reports/latex/). Chaque membre édite **uniquement** ses fichiers dans `reports/latex/sections/` ; M6 assemble via `main.tex`.
+
+```bash
+cd reports/latex
+latexmk -pdf main.tex
+```
+
+## Règles communes
+
+- `random_state = 42` partout ; même découpage train/test stratifié pour tous les modèles.
+- Une branche par membre (`m1` … `m6`), *pull request* relue par un autre membre avant fusion dans `main`.
+- Commits fréquents (preuve de contribution).
+- Tout code généré par IA est lu, testé et compris avant d'être intégré.

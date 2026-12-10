@@ -1,0 +1,20 @@
+# Versions figées (Python 3.14) — random_state = 42 partout
+# Livrable 1 : collecte, exploration, nettoyage, features, clustering
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.10.0
+imbalanced-learn==0.14.2
+xgboost==3.4.1
+matplotlib==3.11.2
+seaborn==0.13.2
+joblib==1.6.0
+jupyter==1.1.1
+ipykernel==7.4.0
+
+# Téléchargement des données (Kaggle API)
+kaggle==2.2.5
+six==1.17.0
+
+# Livrable 2 (à ajouter par M6) : fastapi, uvicorn, streamlit, pytest, shap

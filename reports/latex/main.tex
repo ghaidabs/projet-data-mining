@@ -1,0 +1,66 @@
+% =====================================================================
+%  Rapport — Prévision des retards de vols (Data Mining, CRISP-DM)
+%  Document maître assemblé par M6.
+%  Chaque membre édite UNIQUEMENT ses fichiers dans sections/.
+% =====================================================================
+\documentclass[11pt,a4paper]{report}
+
+% --- Langue et encodage ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% --- Mise en page ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Tableaux, figures, maths, code ---
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
+
+% --- Liens ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Macro pour signaler l'auteur de chaque section ---
+\newcommand{\auteur}[1]{\noindent\textit{\small Rédigé par : #1}\par\medskip}
+
+\title{
+  \textbf{Prévision des retards de vols}\\[0.5em]
+  \large Projet Data Mining --- Méthode CRISP-DM\\[0.3em]
+  \normalsize Module Machine Learning \& Data Mining · Ingénieur Informatique GL · 4\textsuperscript{e} année
+}
+\author{M1 \and M2 \and M3 \and M4 \and M5 \and M6}
+\date{Décembre 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% =================== LIVRABLE 1 — Phases 1 à 3 ===================
+\input{sections/01_introduction}           % M1
+\input{sections/02_comprehension_metier}   % M1
+\input{sections/03_donnees}                % M1
+\input{sections/04_exploration}            % M2
+\input{sections/05_visualisation}          % M3
+\input{sections/06_nettoyage}              % M4
+\input{sections/07_features}               % M5
+\input{sections/08_clustering}             % M6
+\input{sections/09_conclusion_l1}          % M6
+
+% =================== LIVRABLE 2 — Phases 4 à 6 ===================
+% Sections à ajouter au livrable 2 (modélisation, évaluation, déploiement).
+
+\end{document}

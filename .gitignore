@@ -1,0 +1,44 @@
+# --- Environnement Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Secrets (ne JAMAIS versionner) ---
+kaggle.json
+access_token
+.env
+
+# --- Données : brutes et intermédiaires non versionnées (trop lourdes) ---
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# L'échantillon final (data/sample/*.parquet) est versionné s'il fait < 100 Mo
+data/sample/*.csv
+
+# --- Modèles lourds (le pipeline final .joblib est versionné s'il est léger) ---
+models/*.pkl
+
+# --- LaTeX : fichiers auxiliaires ---
+reports/latex/*.aux
+reports/latex/*.log
+reports/latex/*.out
+reports/latex/*.toc
+reports/latex/*.synctex.gz
+reports/latex/*.fls
+reports/latex/*.fdb_latexmk
+reports/latex/*.bbl
+reports/latex/*.blg
+reports/latex/**/*.aux
+reports/latex/main.pdf
+
+# --- Systèmes / IDE ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
