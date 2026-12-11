@@ -1,0 +1,9 @@
+,unite,manquants,manquants_pct,mean,min,50%,max
+temperature_2m_mean,°C,0,0.0,14.2,-40.9,16.3,40.8
+temperature_2m_min,°C,0,0.0,9.2,-43.2,10.7,34.7
+temperature_2m_max,°C,0,0.0,19.5,-39.6,22.2,47.9
+precipitation_sum,mm,0,0.0,2.7,0.0,0.1,247.0
+snowfall_sum,cm,0,0.0,0.1,0.0,0.0,36.6
+wind_speed_10m_max,km/h,0,0.0,18.3,1.2,17.1,127.6
+wind_direction_10m_dominant,°,0,0.0,192.6,0.0,199.0,360.0
+pressure_msl_mean,hPa,0,0.0,1016.3,961.2,1016.1,1051.4

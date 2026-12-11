@@ -1,0 +1,6 @@
+etape,lignes_avant,lignes_apres,lignes_retirees,justification
+Période 2025-01-01 → 2026-08-31,11730351,11730351,0,Période retenue (docs/decisions-donnees.md)
+Retrait des vols annulés,11730351,11523550,206801,Retard à l'arrivée non défini
+Retrait des vols déviés,11523550,11488351,35199,Retard à l'arrivée non défini
+Retard à l'arrivée manquant,11488351,11488350,1,Cible impossible à calculer
+Recodage DJT → PBI (aucune ligne retirée),11488350,11488350,0,Même aéroport (id BTS 14027) renommé en août 2026

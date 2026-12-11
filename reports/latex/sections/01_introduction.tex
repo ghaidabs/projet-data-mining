@@ -1,19 +1,113 @@
 % =====================================================================
-%  Introduction et choix du sujet — responsable : M1
+%  Introduction — responsable : M1
 % =====================================================================
-\chapter{Introduction et choix du sujet}
+\chapter{Introduction générale}
 \label{chap:introduction}
-\auteur{M1}
 
 \section{Contexte}
-% TODO (M1)
 
-\section{Sujets proposés et sujet retenu}
-% TODO (M1)
+Le transport aérien commercial repose sur des programmes de vols très contraints : un retard
+sur un vol se propage aux rotations suivantes de l'avion, aux correspondances des passagers et
+à l'occupation des portes et des pistes. Aux États-Unis, la ponctualité de chaque vol intérieur
+est publiée par le \textit{Bureau of Transportation Statistics} (BTS)~\cite{bts_ontime}, ce qui constitue une base
+d'observation exceptionnelle pour l'analyse de données.
 
-\section{Périmètre du projet}
-% TODO (M1)
+\begin{itemize}
+  \item Sur la période étudiée (janvier 2025 -- août 2026), \textbf{11,5 millions} de vols
+        intérieurs ont été réalisés par 14 compagnies entre 358 aéroports.
+  \item Près d'\textbf{un vol sur quatre} (22,8\,\%) arrive avec au moins 15 minutes de retard.
+  \item Le retard dépend de facteurs en partie \textbf{connus à l'avance} (compagnie, aéroports,
+        horaire, saison, météo prévue) et en partie \textbf{aléatoires} (incidents techniques,
+        régulation du trafic).
+\end{itemize}
 
-\section{Démarche CRISP-DM}
-% TODO (M1)
+Cette structure (des facteurs observables combinés à une part d'aléa) se prête naturellement à une
+démarche de \textit{data mining} : extraire des données historiques des régularités permettant
+d'\textbf{estimer, avant le départ, le risque qu'un vol arrive en retard}.
 
+\section{Objectif et périmètre du projet}
+
+L'objectif est de construire un modèle de \textbf{classification binaire} qui prédit, pour un vol
+programmé, la variable \texttt{class} : \texttt{1} si le vol arrivera en retard, \texttt{0} s'il
+arrivera à l'heure, puis de mettre
+ce modèle à disposition dans une application.
+
+\begin{table}[H]
+\centering
+\caption{Périmètre du projet}
+\label{tab:perimetre}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Dimension} & \textbf{Périmètre retenu} \\
+\midrule
+Type de vols      & Vols commerciaux \textbf{intérieurs} aux États-Unis, compagnies soumises au reporting BTS \\
+Période           & 1\textsuperscript{er} janvier 2025 $\rightarrow$ 31 août 2026 (20 mois) \\
+Unité d'analyse   & Un vol (une ligne = un départ programmé et réalisé) \\
+Phénomène prédit  & Retard à l'\textbf{arrivée} (binaire) \\
+Moment de la prédiction & \textbf{Avant le départ} du vol \\
+Sources           & Ponctualité BTS + météo journalière Open-Meteo aux aéroports de départ et d'arrivée \\
+\midrule
+\textit{Hors périmètre} & Annulations et déroutements (problème distinct), vols internationaux,
+                          prédiction de la durée exacte du retard, caractéristiques des avions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Démarche méthodologique : CRISP-DM}
+
+Le projet suit la méthode \textbf{CRISP-DM} (\textit{Cross-Industry Standard Process for Data Mining}),
+processus standard et itératif en six phases~\cite{chapman2000crisp,wirth2000crisp}. Les retours en arrière sont prévus par la méthode :
+une découverte faite lors de l'exploration peut, par exemple, conduire à revoir la définition
+des objectifs ou la préparation des données.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    l1/.style={draw, rounded corners, fill=blue!10, minimum width=3.2cm, minimum height=1cm, align=center, font=\small},
+    l2/.style={draw, rounded corners, fill=orange!15, minimum width=3.2cm, minimum height=1cm, align=center, font=\small},
+    fwd/.style={-{Stealth}, thick},
+    back/.style={-{Stealth}, dashed, gray}
+  ]
+  \node[circle, draw, fill=gray!15, minimum size=2cm, font=\small\bfseries] (d) at (0,0) {Données};
+  \node[l1] (p1) at (0,3.4)     {1. Compréhension\\du métier};
+  \node[l1] (p2) at (3.6,1.7)   {2. Compréhension\\des données};
+  \node[l1] (p3) at (3.6,-1.7)  {3. Préparation\\des données};
+  \node[l2] (p4) at (0,-3.4)    {4. Modélisation};
+  \node[l2] (p5) at (-3.6,-1.7) {5. Évaluation};
+  \node[l2] (p6) at (-3.6,1.7)  {6. Déploiement};
+  \draw[fwd] (p1) to[bend left=12] (p2);
+  \draw[fwd] (p2) to[bend left=12] (p3);
+  \draw[fwd] (p3) to[bend left=12] (p4);
+  \draw[fwd] (p4) to[bend left=12] (p5);
+  \draw[fwd] (p5) to[bend left=12] (p6);
+
+  \draw[back] (p2) to[bend left=12] (p1);
+  \draw[back] (p4) to[bend left=12] (p3);
+  \draw[back] (p5.north east) -- (p1.south west);
+  % Légende
+  \node[l1, minimum width=1.2cm, minimum height=0.5cm, font=\scriptsize] (lg1) at (7.2,-3.0) {L1};
+  \node[anchor=west, font=\scriptsize] at (lg1.east) {Livrable 1};
+  \node[l2, minimum width=1.2cm, minimum height=0.5cm, font=\scriptsize] (lg2) at (7.2,-3.7) {L2};
+  \node[anchor=west, font=\scriptsize] at (lg2.east) {Livrable 2};
+\end{tikzpicture}
+\caption{Cycle CRISP-DM appliqué au projet}
+\label{fig:crispdm}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Application des phases CRISP-DM au projet}
+\label{tab:crispdm}
+\begin{tabularx}{\textwidth}{@{}lXc@{}}
+\toprule
+\textbf{Phase} & \textbf{Application dans le projet} & \textbf{Livrable} \\
+\midrule
+1. Compréhension du métier   & Problématique, cible \texttt{class}, moment de la prédiction, critères de succès, risques & 1 \\
+2. Compréhension des données & Collecte, contrôle d'intégrité, échantillonnage, enrichissement météo, exploration, qualité & 1 \\
+3. Préparation des données   & Nettoyage, exclusion des variables de fuite, création de variables, prétraitement, clustering & 1 \\
+4. Modélisation              & Entraînement et optimisation de plusieurs classifieurs sur un protocole commun & 2 \\
+5. Évaluation                & Comparaison (AUC, AUC-PR, rappel, F1), choix justifié du modèle final & 2 \\
+6. Déploiement               & Pipeline sauvegardé, API de prédiction et interface Streamlit & 2 \\
+\bottomrule
+\end{tabularx}
+\end{table}

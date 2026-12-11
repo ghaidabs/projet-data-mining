@@ -1,0 +1,3 @@
+annee,lignes,date_min,date_max,nb_mois,mois_manquants,dates_hors_annee,manquants_cles,annules_%,devies_%,nb_compagnies,nb_aeroports
+2025,7001619,2025-01-01,2025-12-31,12,0,0,0,1.47,0.28,14,352
+2026,4728732,2026-01-01,2026-08-31,8,0,0,0,2.2,0.34,13,358

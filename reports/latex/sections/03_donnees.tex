@@ -1,22 +1,281 @@
 % =====================================================================
-%  Sources, échantillonnage et dictionnaire des données — responsable : M1
+%  Sources, collecte, échantillonnage et dictionnaire — responsable : M1
 % =====================================================================
-\chapter{Sources, échantillonnage et dictionnaire des données}
+\chapter{Collecte et constitution du jeu de données}
 \label{chap:donnees}
-\auteur{M1}
 
 \section{Sources et licences}
-% TODO (M1)
+
+\begin{table}[H]
+\centering
+\caption{Sources de données}
+\label{tab:sources}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.8cm}X>{\raggedright\arraybackslash}p{2.3cm}l@{}}
+\toprule
+\textbf{Source} & \textbf{Contenu} & \textbf{Granularité} & \textbf{Licence} \\
+\midrule
+BTS -- \textit{Reporting Carrier On-Time Performance}~\cite{bts_ontime,kaggle_flights} & Vols intérieurs : horaires prévus et réels, compagnie, aéroports, distance, retards et causes & Un vol & CC0 \\
+Fichiers de référence BTS & \texttt{airports.csv} (codes, coordonnées), \texttt{carriers.csv} (noms des compagnies) & Aéroport / compagnie & CC0 \\
+Open-Meteo -- \textit{Historical Weather API}~\cite{openmeteo} & Réanalyses météorologiques ERA5 (ECMWF)~\cite{hersbach2020era5} : température, précipitations, neige, vent, pression & Aéroport $\times$ jour & CC BY 4.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chaîne de constitution des données}
+
+La constitution du jeu de données suit une chaîne reproductible (graine aléatoire fixée à 42,
+fichiers bruts jamais modifiés, chaque étape tracée).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stp/.style={draw, rounded corners, fill=blue!8, minimum width=5.6cm, minimum height=0.9cm, align=center, font=\small},
+    ext/.style={draw, rounded corners, fill=orange!15, minimum width=4.2cm, minimum height=0.9cm, align=center, font=\small},
+    fin/.style={draw, rounded corners, fill=green!15, minimum width=5.6cm, minimum height=0.9cm, align=center, font=\small},
+    lbl/.style={font=\footnotesize\itshape, text=gray!70!black, anchor=west},
+    arr/.style={-{Stealth}, thick},
+    node distance=0.55cm
+  ]
+  \node[stp] (s1) {1. Téléchargement des fichiers bruts};
+  \node[stp, below=of s1] (s2) {2. Vérification d'intégrité};
+  \node[stp, below=of s2] (s3) {3. Filtrage et création de la cible};
+  \node[stp, below=of s3] (s4) {4. Échantillonnage stratifié};
+  \node[stp, below=of s4] (s5) {5. Jointure vols + météo};
+  \node[fin,  below=of s5] (s6) {Jeu final + dictionnaire};
+
+  \node[ext, left=1cm of s3] (m1) {API Open-Meteo\\(1 appel / aéroport, cache)};
+  \node[ext, below=of m1] (m2) {Table météo journalière\\358 aéroports $\times$ 608 jours};
+
+  \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6, m1/m2} \draw[arr] (\a) -- (\b);
+  \draw[arr] (m2.south) |- (s5.west);
+  \draw[arr, dashed] (s2.west) -| node[pos=0.25, above, font=\scriptsize]{coordonnées} (m1.north);
+
+  \node[lbl] at ([xshift=0.3cm]s1.east) {11,73 M vols, 36 colonnes};
+  \node[lbl] at ([xshift=0.3cm]s2.east) {SHA-256, schéma, couverture};
+  \node[lbl] at ([xshift=0.3cm]s3.east) {11,49 M vols};
+  \node[lbl] at ([xshift=0.3cm]s4.east) {400 000 vols};
+  \node[lbl] at ([xshift=0.3cm]s5.east) {+ 16 variables météo};
+  \node[lbl] at ([xshift=0.3cm]s6.east) {400 000 $\times$ 55 colonnes};
+\end{tikzpicture}
+\caption{Chaîne de constitution du jeu de données}
+\label{fig:pipeline_donnees}
+\end{figure}
 
 \section{Téléchargement et vérification d'intégrité}
-% TODO (M1)
 
-\section{Filtrage et échantillonnage}
-% TODO (M1)
+\begin{table}[H]
+\centering
+\caption{Contrôles d'intégrité et résultats}
+\label{tab:controles}
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+\textbf{Contrôle} & \textbf{2025} & \textbf{2026} \\
+\midrule
+Période couverte & 01/01 -- 31/12 & 01/01 -- 31/08 \\
+Mois manquants / dates hors année & 0 / 0 & 0 / 0 \\
+Valeurs manquantes sur les clés (date, compagnie, aéroports) & 0 & 0 \\
+Schéma (noms et types des colonnes) & \multicolumn{2}{c}{identique} \\
+Vols annulés / déroutés & 1,47\,\% / 0,28\,\% & 2,20\,\% / 0,34\,\% \\
+Compagnies / aéroports & 14 / 352 & 13 / 358 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Jointure avec la météo}
-% TODO (M1)
+\paragraph{Anomalie détectée et corrigée.} L'aéroport de West Palm Beach (identifiant BTS 14027)
+change de code IATA en août 2026 (\texttt{PBI} $\rightarrow$ \texttt{DJT}), et le nouveau code n'a
+pas de coordonnées dans le fichier de référence. Sans correction, un même aéroport apparaîtrait
+sous deux modalités et $\approx$\,0,9\,\% des vols n'auraient pas de météo.
+\begin{itemize}
+  \item \texttt{DJT} recodé en \texttt{PBI} (vérification préalable : seul l'identifiant 14027 utilise ces codes) ;
+  \item coordonnées complétées manuellement (source FAA / OurAirports).
+\end{itemize}
+
+\section{Filtrage et création de la variable cible}
+
+Chaque filtre est consigné dans un journal (lignes avant / après) :
+
+\begin{table}[H]
+\centering
+\caption{Journal de filtrage}
+\label{tab:filtrage}
+\small
+\begin{tabularx}{\textwidth}{@{}lrrX@{}}
+\toprule
+\textbf{Étape} & \textbf{Lignes après} & \textbf{Retirées} & \textbf{Justification} \\
+\midrule
+Période 01/2025 -- 08/2026 & 11\,730\,351 & 0 & Période d'étude \\
+Retrait des vols annulés   & 11\,523\,550 & 206\,801 & Retard à l'arrivée non défini \\
+Retrait des vols déroutés  & 11\,488\,351 & 35\,199  & Retard à l'arrivée non défini \\
+Retard à l'arrivée manquant & 11\,488\,350 & 1       & Cible non calculable \\
+Recodage \texttt{DJT} $\rightarrow$ \texttt{PBI} & 11\,488\,350 & 0 & Harmonisation d'un même aéroport \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Répartition de la cible dans la population filtrée}
+\label{tab:cible_population}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Année} & \textbf{Vols} & \textbf{Retards (\texttt{class}=1)} & \textbf{Taux} \\
+\midrule
+2025  & 6\,879\,484  & 1\,534\,638 & 22,31\,\% \\
+2026  & 4\,608\,866  & 1\,085\,819 & 23,56\,\% \\
+\textbf{Total} & \textbf{11\,488\,350} & \textbf{2\,620\,457} & \textbf{22,81\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Échantillonnage}
+
+\subsection*{Justification et méthode}
+
+\begin{itemize}
+  \item \textbf{Pourquoi} : 11,5 M vols rendent l'exploration et les modèles coûteux.
+  \item \textbf{Taille} : 400 000 vols (3,48\,\% de la population).
+  \item \textbf{Méthode} : échantillonnage aléatoire \textbf{stratifié par mois, à allocation proportionnelle} :
+    \begin{itemize}
+      \item 20 strates (janvier 2025 $\rightarrow$ août 2026) ;
+      \item chaque mois reçoit un nombre de vols proportionnel à son poids dans la population ;
+      \item tirage aléatoire simple à l'intérieur de chaque mois (graine 42).
+    \end{itemize}
+  \item \textbf{Intérêt} : le taux de retard varie fortement selon la saison (de 16,6\,\% en septembre 2025
+        à 28,9\,\% en juillet 2025) ; la stratification garantit que chaque mois est représenté exactement dans sa proportion réelle.
+\end{itemize}
+
+\subsection*{Contrôle de représentativité}
+
+Un écart entre l'échantillon et la population est jugé normal s'il reste dans la marge
+d'erreur d'échantillonnage à 95\,\% :
+\[
+  \text{marge}_{95\%} = 1{,}96 \times \sqrt{\frac{p\,(1-p)}{n}}
+  \qquad (p \approx 0{,}23 \;\Rightarrow\; \pm 0{,}13 \text{ pt pour } n = 400\,000,\; \pm 0{,}6 \text{ pt par mois})
+\]
+
+\begin{table}[H]
+\centering
+\caption{Représentativité de l'échantillon}
+\label{tab:representativite}
+\small
+\begin{tabularx}{\textwidth}{@{}Xccc@{}}
+\toprule
+\textbf{Contrôle} & \textbf{Population} & \textbf{Échantillon} & \textbf{Verdict} \\
+\midrule
+Taux de retard global & 22,81\,\% & 22,85\,\% & écart 0,04 pt $<$ 0,13 \\
+Taux de retard 2025 / 2026 & 22,31 / 23,56\,\% & 22,33 / 23,62\,\% & dans la marge \\
+Taux de retard par mois (20 strates) & 16,6 -- 28,9\,\% & 16,8 -- 28,6\,\% & 20/20 dans la marge (écart max. 0,40 pt) \\
+Parts des 14 compagnies & -- & écart max. 0,10 pt & $\chi^2 = 7{,}1$ ; $p = 0{,}896$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le test du $\chi^2$ d'adéquation ne détecte aucune différence significative de composition par
+compagnie ($p > 0{,}05$), bien que la stratification ne porte que sur le mois.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{collecte_representativite_echantillon.png}
+\caption{Taux de retard mensuel : population et échantillon}
+\label{fig:representativite}
+\end{figure}
+
+\section{Enrichissement météorologique}
+
+\subsection*{Variables collectées}
+
+Huit variables journalières, récupérées pour chacun des 358 aéroports sur les 608 jours de la période :
+
+\begin{table}[H]
+\centering
+\caption{Variables météorologiques et contrôle de plausibilité}
+\label{tab:meteo}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{Unité} & \textbf{Min.} & \textbf{Médiane} & \textbf{Max.} \\
+\midrule
+Température moyenne / min. / max. à 2 m & °C   & $-43{,}2$ & 16,3   & 47,9 \\
+Cumul de précipitations                 & mm   & 0,0       & 0,1    & 247,0 \\
+Cumul de neige                          & cm   & 0,0       & 0,0    & 36,6 \\
+Vitesse maximale du vent à 10 m         & km/h & 1,2       & 17,1   & 127,6 \\
+Direction dominante du vent             & °    & 0         & 199    & 360 \\
+Pression moyenne au niveau de la mer    & hPa  & 961,2     & 1\,016,1 & 1\,051,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Méthode de collecte et de jointure}
+
+\begin{itemize}
+  \item \textbf{Collecte} : un appel par aéroport couvrant toute la période, à partir des coordonnées
+        du fichier de référence ; chaque réponse est mise en cache pour garantir la reproductibilité.
+  \item \textbf{Journée locale} : la météo est agrégée sur la journée locale de l'aéroport,
+        cohérente avec la date du vol (heure locale BTS).
+  \item \textbf{Jointure} : deux jointures à gauche, sur une clé (aéroport, date) unique côté météo :
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Clés de jointure vols -- météo}
+\label{tab:jointure}
+\small
+\begin{tabular}{@{}lllc@{}}
+\toprule
+\textbf{Jointure} & \textbf{Clé côté vols} & \textbf{Clé côté météo} & \textbf{Préfixe} \\
+\midrule
+Météo au départ   & (aéroport d'origine, date du vol)      & (aéroport, date) & \texttt{dep\_} \\
+Météo à l'arrivée & (aéroport de destination, date du vol) & (aéroport, date) & \texttt{arr\_} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Dictionnaire des données}
-% TODO (M1)
 
+Le dictionnaire complet (nom, type, description, unité, source, rôle, motif d'exclusion,
+taux de valeurs manquantes) accompagne le jeu de données. Chaque colonne y reçoit un \textbf{rôle} :
+
+\begin{table}[H]
+\centering
+\caption{Synthèse du dictionnaire des données (55 colonnes)}
+\label{tab:dictionnaire_roles}
+\small
+\begin{tabularx}{\textwidth}{@{}lcX@{}}
+\toprule
+\textbf{Rôle} & \textbf{Nb} & \textbf{Colonnes} \\
+\midrule
+Cible        & 1  & \texttt{class} \\
+Explicative  & 29 & \textit{Calendrier} : date, année, mois \newline
+                     \textit{Vol} : compagnie, numéro de vol, heures de départ et d'arrivée prévues, durée prévue, distance \newline
+                     \textit{Trajet} : aéroports et États d'origine et de destination \newline
+                     \textit{Météo} : 8 variables $\times$ 2 aéroports (\texttt{dep\_*}, \texttt{arr\_*}) \\
+\midrule
+Exclue -- fuite        & 20 & Heures réelles, retards au départ et à l'arrivée, temps de roulage, durée réelle, causes du retard, annulation / déroutement \\
+Exclue -- redondante   & 4  & Identifiants BTS et villes (doublons des codes d'aéroports) \\
+Exclue -- identifiant  & 1  & Immatriculation de l'avion (quasi unique, risque de surapprentissage) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Synthèse}
+
+\begin{table}[H]
+\centering
+\caption{Jeu de données livré}
+\label{tab:synthese_donnees}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Caractéristique} & \textbf{Valeur} \\
+\midrule
+Volume              & 400 000 vols $\times$ 55 colonnes (29 explicatives) \\
+Période             & Janvier 2025 -- août 2026, 20 mois, toutes saisons représentées \\
+Couverture          & 14 compagnies, 358 aéroports \\
+Cible               & 22,85\,\% de retards (\texttt{class}=1), représentative de la population \\
+Qualité             & Aucune valeur manquante sur les variables explicatives ; 0\,\% de vols sans météo \\
+Annexes             & Table météo complète (358 aéroports $\times$ 608 jours) pour l'analyse et le clustering \\
+\bottomrule
+\end{tabularx}
+\end{table}

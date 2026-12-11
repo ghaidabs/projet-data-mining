@@ -3,20 +3,112 @@
 % =====================================================================
 \chapter{Compréhension du métier}
 \label{chap:comprehension_metier}
-\auteur{M1}
 
 \section{Problématique et enjeux}
-% TODO (M1)
+
+\begin{quote}
+\textit{À partir des seules informations disponibles avant le départ d'un vol (horaire, compagnie,
+trajet, date, conditions météorologiques), peut-on estimer de manière fiable la probabilité
+que ce vol arrive en retard ?}
+\end{quote}
+
+Le retard aérien a des conséquences pour plusieurs acteurs, qui n'utiliseraient pas la
+prédiction de la même manière :
+
+\begin{table}[H]
+\centering
+\caption{Parties prenantes et usage d'une prédiction de retard}
+\label{tab:parties_prenantes}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Acteur} & \textbf{Enjeu} & \textbf{Usage de la prédiction} \\
+\midrule
+Voyageurs     & Correspondances manquées, temps perdu & Choisir un vol moins risqué, prévoir une marge \\
+Compagnies    & Coûts opérationnels, rotations des équipages et des avions, image de marque & Anticiper les ressources de réserve sur les vols à risque \\
+Aéroports     & Saturation des portes et des pistes, gestion des flux & Planifier le personnel au sol et l'affectation des portes \\
+Agences de voyage & Fiabilité des itinéraires proposés & Signaler les correspondances fragiles \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Objectifs}
-% TODO (M1)
 
-\section{Critères de succès}
-% TODO (M1)
-
-\section{Contraintes et risques}
-% TODO (M1)
+\begin{table}[H]
+\centering
+\caption{Traduction des objectifs métier en objectifs de data mining}
+\label{tab:objectifs}
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+\toprule
+\textbf{Objectif métier} & \textbf{Objectif de data mining} \\
+\midrule
+Réduire l'incertitude sur la ponctualité d'un vol & Classifieur binaire produisant une \textbf{probabilité} de retard \\
+Comprendre les facteurs de retard & Analyse descriptive, visualisation et importance des variables \\
+Identifier des profils de vols ou d'aéroports & Segmentation non supervisée (clustering) \\
+Rendre l'information accessible & API de prédiction et interface Streamlit \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Définition de la variable cible et moment de la prédiction}
-% TODO (M1)
 
+\subsection*{Variable cible}
+
+La cible suit la \textbf{définition officielle} de la ponctualité dans l'aviation américaine
+(BTS / FAA) : un vol est « à l'heure » s'il arrive moins de 15 minutes après l'heure prévue~\cite{bts_causes}.
+
+\begin{equation*}
+\texttt{class} =
+\begin{cases}
+1 & \text{si retard à l'arrivée} \geq 15 \text{ min (vol en retard)} \\
+0 & \text{sinon (vol à l'heure ou en avance)}
+\end{cases}
+\end{equation*}
+
+\begin{itemize}
+  \item Le retard à l'arrivée est retenu (plutôt qu'au départ) car c'est celui que subit le voyageur.
+  \item La cible recalculée coïncide à 100\,\% avec l'indicateur officiel BTS \texttt{arr\_delayed\_15}.
+  \item Les classes sont \textbf{déséquilibrées} : 22,8\,\% de vols en retard, soit environ un pour quatre à l'heure.
+\end{itemize}
+
+\subsection*{Moment de la prédiction}
+
+La prédiction est faite \textbf{avant le départ}. Cette contrainte détermine directement quelles
+variables sont utilisables : toute information produite pendant ou après le vol constitue une
+\textbf{fuite de données} (\textit{data leakage}) et doit être exclue.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \fill[green!12] (0,0) rectangle (6.5,1.4);
+  \fill[red!12]   (6.5,0) rectangle (14,1.4);
+  \node[align=center, text width=6cm, font=\footnotesize] at (3.25,0.7) {\textbf{Informations autorisées}\\horaires prévus, compagnie, trajet, date, météo};
+  \node[align=center, text width=7cm, font=\footnotesize] at (10.25,0.7) {\textbf{Informations interdites (fuite)}\\retard au départ, temps de roulage, causes du retard};
+  \draw[-{Stealth}, thick] (0,-0.3) -- (14.2,-0.3);
+  \foreach \x/\t in {0.4/{Programmation\\du vol}, 6.5/{\textbf{Prédiction}\\(avant départ)}, 9.2/{Départ\\réel}, 12.6/{Arrivée réelle\\$\rightarrow$ \texttt{class}}}
+    { \draw[thick] (\x,-0.45) -- (\x,-0.15);
+      \node[below, align=center] at (\x,-0.5) {\t}; }
+  \draw[very thick, blue] (6.5,-0.3) -- (6.5,1.6);
+\end{tikzpicture}
+\caption{Frontière temporelle de l'information disponible}
+\label{fig:frontiere_temporelle}
+\end{figure}
+
+\section{Critères de succès}
+
+\subsection*{Constats sur les données et métriques retenues}
+
+\begin{table}[H]
+\centering
+\caption{Choix des métriques selon la nature des données}
+\label{tab:metriques}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.3cm}X@{}}
+\toprule
+\textbf{Constat} & \textbf{Métrique} & \textbf{Rôle} \\
+\midrule
+Classes déséquilibrées (22,8\,\% de retards) & AUC-PR, rappel, F1 sur la classe « retard » & Évaluer la détection de la classe minoritaire ; l'\textit{accuracy} est écartée car trompeuse \\
+Le résultat attendu est une \textbf{probabilité} de retard & AUC-ROC & Mesurer la capacité à classer les vols du plus au moins risqué, indépendamment du seuil de décision \\
+Phénomène en partie aléatoire & AUC-ROC (contrôle) & Un score proche de 1 n'est pas plausible et signale une fuite de données \\
+Retards corrélés au sein d'une même journée & Écart entre validation aléatoire et validation sur des mois futurs & Vérifier que le modèle généralise à des vols futurs, comme en utilisation réelle \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,13 @@
+variable,borne_inf_IQR,borne_sup_IQR,outliers_IQR_nb,outliers_IQR_pct,P1,P99,hors_P1_P99_nb,hors_P1_P99_pct
+sched_elapsed_min,-32.5,307.5,20303,5.08,51.0,376.0,7956,1.99
+distance_mi,-614.5,2101.5,23390,5.85,101.0,2614.0,7791,1.95
+dep_temperature_2m_mean,-9.3,44.3,5052,1.26,-10.6,34.6,7897,1.97
+dep_precipitation_sum,-2.7,4.5,63536,15.88,0.0,32.5,3971,0.99
+dep_snowfall_sum,0.0,0.0,18860,4.71,0.0,1.89,3965,0.99
+dep_wind_speed_10m_max,0.5,31.7,8086,2.02,6.0,34.7,7663,1.92
+dep_pressure_msl_mean,1002.6,1029.8,15393,3.85,1001.4,1033.1,7905,1.98
+arr_temperature_2m_mean,-9.3,44.3,5135,1.28,-10.6,34.7,7902,1.98
+arr_precipitation_sum,-2.7,4.5,62964,15.74,0.0,32.2,3990,1.0
+arr_snowfall_sum,0.0,0.0,18518,4.63,0.0,1.89,3911,0.98
+arr_wind_speed_10m_max,0.5,31.7,7744,1.94,6.0,34.5,7833,1.96
+arr_pressure_msl_mean,1002.6,1029.8,15271,3.82,1001.5,1033.2,7970,1.99

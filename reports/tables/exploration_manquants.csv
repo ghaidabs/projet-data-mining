@@ -1,0 +1,7 @@
+colonne,role,manquants_nb,manquants_pct
+cancellation_code,exclue,400000,100.0
+delay_carrier_min,exclue,308612,77.15
+delay_weather_min,exclue,308612,77.15
+delay_nas_min,exclue,308612,77.15
+delay_security_min,exclue,308612,77.15
+delay_late_aircraft_min,exclue,308612,77.15
