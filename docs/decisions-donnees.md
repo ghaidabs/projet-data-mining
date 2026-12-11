@@ -37,7 +37,6 @@
 | Vérification | A | B (2026) |
 |---|---|---|
 | Étiquettes erronées | `Distance_type` = « Short Haul >1500Mi » pour des vols de ~2 h ; `Dep_Delay_Type` « Low <5min » pour des retards jusqu'à 15 min | aucune |
-| Incohérences | 47 022 vols avec des causes de retard alors que le retard ≤ 15 min | 0 |
 | Valeurs manquantes | causes de retard codées 0 au lieu de vide | causes vides quand pas de retard (honnête) |
 | Doublons complets | 31 | 0 |
 | Heures invalides | — | 0 |
@@ -48,6 +47,11 @@
 
 Modèle identique partout : `HistGradientBoostingClassifier`, échantillon de 400 000 vols, `random_state = 42`.
 Métriques : AUC-ROC et AUC-PR (classe « retard »).
+
+> *Note (10/12/2026)* : ces expériences ont été menées avec une cible « retard > 15 min ». L'équipe a ensuite
+> adopté la règle officielle BTS/FAA « ≥ 15 min » (section 3). Seuls 0,69 % des vols changent de classe :
+> les comparaisons et conclusions ci-dessous restent valables. Les taux de retard cités ici (calculés avec « > 15 »)
+> sont légèrement inférieurs aux taux définitifs (22,3 % en 2025, 23,6 % en 2026).
 
 ### E1 — Qu'apportent la météo, l'avion et les colonnes précises ? (données 2023, split aléatoire 80/20)
 
@@ -97,7 +101,7 @@ Test « réaliste » : prédire l'avenir → entraînement sur le passé, test s
 | Période | 1ᵉʳ janvier 2025 → 31 août 2026 (20 mois, ≈ 11,5 M vols exploitables) |
 | Filtrage | suppression des vols annulés (`cancelled`) et déviés (`diverted`) |
 | Échantillon | 400 000 vols, `random_state = 42`, colonne `year` conservée ; vérifier que le taux de retard est conservé par année et par mois |
-| Cible `class` | `1` si `arr_delay_min > 15` (**strictement**), sinon `0`. ⚠️ Ne pas utiliser `arr_delayed_15` de BTS, qui vaut 1 dès **15 min** (≥ 15) |
+| Cible `class` | `1` si `arr_delay_min >= 15`, sinon `0` : **définition officielle BTS/FAA** (un vol est à l'heure s'il arrive moins de 15 min après l'heure prévue). Identique à la colonne BTS `arr_delayed_15` (vérifié sur les 11,5 M vols). Le document de cadrage proposait « > 15 » ; l'écart ne concerne que les 78 925 vols (0,69 %) arrivés exactement 15 min en retard. Taux de retard : 22,3 % (2025), 23,6 % (2026), 22,8 % au total |
 | Météo | Open-Meteo (API historique : https://open-meteo.com/en/docs/historical-weather-api), données **journalières** pour l'aéroport de **départ** (`dep_*`) et d'**arrivée** (`arr_*`) : température moy./min./max., précipitations, neige, vent (vitesse, direction), pression. Coordonnées tirées de `airports.csv` (356/358 aéroports). Licence CC BY 4.0 → citer Open-Meteo |
 | Avion | **non inclus** (aucun gain mesuré) |
 | Variables exploitables | date (mois, jour de semaine…), compagnie, aéroports départ/arrivée, heures prévues, durée prévue, distance, météo |

@@ -27,14 +27,18 @@
 \usepackage{subcaption}
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
 
+% --- Bibliographie (entrées dans references.bib, compilée avec biber) ---
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+
 % --- Liens ---
 \usepackage[hidelinks]{hyperref}
-
-% --- Macro pour signaler l'auteur de chaque section ---
-\newcommand{\auteur}[1]{\noindent\textit{\small Rédigé par : #1}\par\medskip}
 
 \title{
   \textbf{Prévision des retards de vols}\\[0.5em]
@@ -62,5 +66,8 @@
 
 % =================== LIVRABLE 2 — Phases 4 à 6 ===================
 % Sections à ajouter au livrable 2 (modélisation, évaluation, déploiement).
+
+% =================== Références ===================
+\printbibliography[heading=bibintoc, title={Références}]
 
 \end{document}

@@ -2,7 +2,7 @@
 
 Module Machine Learning & Data Mining · Ingénieur Informatique GL · 4ème année · S1 · Équipe de 6
 
-**Objectif** : prédire, **avant le départ**, si un vol arrivera **en retard** (`class = 1` : retard à l'arrivée > 15 min) ou **à l'heure** (`class = 0`), puis exposer le modèle via une API et une interface Streamlit.
+**Objectif** : prédire, **avant le départ**, si un vol arrivera **en retard** (`class = 1` : retard à l'arrivée ≥ 15 min) ou **à l'heure** (`class = 0`), puis exposer le modèle via une API et une interface Streamlit.
 
 | Livrable | Contenu | Phases CRISP-DM | Date de remise |
 |---|---|---|---|
@@ -17,7 +17,18 @@ Le cahier des charges complet se trouve dans [docs/](docs/).
 
 - Vols : [US Flight Delays & On-Time Performance 2022-2026](https://www.kaggle.com/datasets/teddybrown414/us-flight-delays-and-on-time-performance-2022-2026) (Kaggle, BTS, CC0), années **2025 + 2026** (jan. 2025 → août 2026).
 - Météo : [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (CC BY 4.0), journalière, aéroports de départ et d'arrivée.
-- Cible `class` : `1` si retard à l'arrivée **> 15 min**, sinon `0`.
+- Cible `class` : `1` si retard à l'arrivée **≥ 15 min** (définition officielle BTS/FAA), sinon `0`.
+
+### Fichiers partagés (`data/sample/`)
+
+| Fichier | Contenu | Pour qui |
+|---|---|---|
+| `flights_sample_meteo.parquet` | 400 000 vols (échantillon stratifié par mois) + météo du jour au départ (`dep_*`) et à l'arrivée (`arr_*`) | **tout le monde** : point de départ de M2 → M5 |
+| `meteo_daily.parquet` | météo journalière complète : 358 aéroports × 608 jours (01/2025 → 08/2026) | analyses météo (M3), clustering (M6), application (livrable 2) |
+
+Produits par `notebooks/01_collecte.ipynb` ; la météo est téléchargée par `python -m src.meteo` (voir le notebook, partie 4).
+
+**Dictionnaire des données** : [docs/dictionnaire_donnees.md](docs/dictionnaire_donnees.md) (lisible) et [docs/dictionnaire_donnees.csv](docs/dictionnaire_donnees.csv) (à charger avec pandas) : type, description, unité, source et rôle de chaque colonne (cible / explicative / exclue, avec la liste des colonnes à exclure pour fuite de données).
 
 ## Structure du dépôt
 
@@ -34,6 +45,7 @@ DM-PROJECT/
 ├── app/              # api.py et app_streamlit.py
 ├── reports/
 │   ├── figures/      # figures exportées par les notebooks
+│   ├── tables/       # tableaux (.csv) exportés par les notebooks, repris dans le rapport
 │   └── latex/        # rapport LaTeX (une section par membre)
 ├── requirements.txt
 └── README.md
@@ -72,6 +84,8 @@ Le rapport est rédigé en LaTeX dans [reports/latex/](reports/latex/). Chaque m
 cd reports/latex
 latexmk -pdf main.tex
 ```
+
+Les références sont dans [reports/latex/references.bib](reports/latex/references.bib) (citer avec `\cite{clé}`). La bibliographie utilise `biblatex` + **biber** : `latexmk` lance biber automatiquement ; si votre éditeur compile avec BibTeX, la bibliographie reste vide.
 
 ## Règles communes
 

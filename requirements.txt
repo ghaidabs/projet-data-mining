@@ -15,6 +15,7 @@ ipykernel==7.4.0
 
 # Téléchargement des données (Kaggle API)
 kaggle==2.2.5
+requests==2.34.2   # API Open-Meteo (src/meteo.py)
 six==1.17.0
 
 # Livrable 2 (à ajouter par M6) : fastapi, uvicorn, streamlit, pytest, shap

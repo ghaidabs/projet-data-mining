@@ -42,3 +42,5 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+reports/latex/*.bcf
+reports/latex/*.run.xml

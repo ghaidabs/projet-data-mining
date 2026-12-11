@@ -12,8 +12,8 @@ TEST_SIZE = 0.20  # découpage stratifié 80/20 (protocole commun, livrable 2)
 CV_FOLDS = 5      # validation croisée stratifiée à 5 plis
 
 # --- Variable cible ---
-TARGET = "class"            # 1 = retard à l'arrivée > 15 min, 0 sinon
-DELAY_THRESHOLD_MIN = 15    # seuil officiel (aviation américaine)
+TARGET = "class"            # 1 = retard à l'arrivée >= 15 min, 0 sinon
+DELAY_THRESHOLD_MIN = 15    # règle officielle BTS/FAA : en retard si retard >= 15 min
 
 # --- Chemins ---
 ROOT_DIR = Path(__file__).resolve().parents[1]
