@@ -1,0 +1,10 @@
+probleme,gravite,perimetre,constat,decision_proposee,destinataire
+Fuite de données,Critique,"20 colonnes BTS (retards, roulage, heures réelles, causes, annulation)",Présentes dans le Parquet pour audit ; feraient tricher le modèle,Supprimer avant modélisation + exécuter test anti-fuite (arbre simple),M4
+Identifiant & redondances,Élevée,"tail_number (6 356 val.), airport_id (×2), city (×2)",Quasi-identifiant (surapprentissage) et 4 doublons exacts des codes IATA,Supprimer ces 5 colonnes avant encodage,M4
+Valeurs manquantes,Faible (maîtrisée),"cancellation_code (100 %), 5 causes delay_* (77,15 %)",0 % de manquants sur les 29 explicatives et la cible,Colonnes à manquants déjà dans la liste de fuite → disparaissent avec elles,M4
+Déséquilibre des classes,Modérée,"class (77,15 % de 0 vs 22,85 % de 1)","Ratio 3,38:1 ; l'accuracy seule (77,15 % naïf) est trompeuse","Utiliser AUC-ROC, AUC-PR, F1, rappel ; class_weight / SMOTE en L2","M2, M3, M4"
+Outliers météo (zero-inflated),Modérée,"dep/arr_precipitation_sum, dep/arr_snowfall_sum","L'IQR classe 15,88 % (pluie) et 4,71 % (neige) en outliers car Q3 = 0",Ne pas écrêter par IQR ; conserver pour arbres ou indicateur binaire / log,"M4, M5"
+Outliers continus,Faible,"sched_elapsed_min, distance_mi, vent, pression",Quelques vols longs (>5 000 mi) et vents forts (>60 km/h) mais plausibles,Comparer avant/après écrêtage P1/P99 sur modèles linéaires uniquement,M4
+Forte cardinalité & rareté,Élevée,"origin (358), dest (356), route (6 734), flight_number (6 485)","2 aéroports absents en arrivée (HEZ, BQK) ; 4 140 routes < 50 vols",One-Hot sur airline ; encodage fréquentiel / cible (train only) sur aéroports/routes,M5
+Vols de nuit (hhmm),Attention,"sched_dep_hhmm, sched_arr_hhmm (13 231 vols)",sched_arr_hhmm < sched_dep_hhmm (passage à minuit),Extraire l'heure prévue (0–23) ; utiliser sched_elapsed_min pour la durée,"M4, M5"
+Incohérence doc seuil,Mineure (doc),docs/decisions-donnees.md vs 02_comprehension_metier.tex,Le dataset suit >= 15 min (2 829 vols à 15 min ont class=1) ; 2 docs écrivent > 15,Harmoniser la rédaction (> 15 vs >= 15) dans la documentation avant dépôt,"M1, M6"

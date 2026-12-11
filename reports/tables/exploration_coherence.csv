@@ -1,0 +1,12 @@
+controle,nb_cas,commentaire
+Heures sched_dep_hhmm invalides (mm>=60 ou hh>24),0,Aucune anomalie
+Heures sched_arr_hhmm invalides (mm>=60 ou hh>24),0,Aucune anomalie
+Vols de nuit (sched_arr_hhmm < sched_dep_hhmm),13231,"Normal (3,31 %) : ne pas soustraire les hhmm directement"
+Aéroport départ == arrivée (origin == dest),0,Aucune anomalie
+Incohérence year / month vs flight_date,0,Aucune anomalie
+Durée prévue ou distance <= 0,0,Aucune anomalie
+Ordre température départ invalide (min>mean ou mean>max),0,Aucune anomalie
+Ordre température arrivée invalide,0,Aucune anomalie
+"Précipitations, neige ou vent négatifs",0,Aucune anomalie
+Vitesse commerciale implicite > 650 mph,1,À inspecter (ex. vols courts / vents favorables / fuseaux)
+Vols à exactement 15 min de retard (arr_delay_min==15),2829,"Tous class=1 (2829/2829), conforme BTS >=15 min"

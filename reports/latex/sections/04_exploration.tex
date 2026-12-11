@@ -4,21 +4,250 @@
 \chapter{Exploration statistique et qualité des données}
 \label{chap:exploration}
 
+Ce chapitre présente l'audit statistique et l'analyse de qualité réalisés sur l'échantillon
+\texttt{flights\_\allowbreak sample\_\allowbreak meteo.parquet} livré par M1 (notebook \texttt{02\_exploration.ipynb}).
+L'objectif est de vérifier l'intégrité du jeu de données, de caractériser la distribution des
+variables et d'identifier les problèmes à traiter lors du nettoyage (M4) et du \textit{feature
+engineering} (M5).
+
 \section{Dimensions et types}
-% TODO (M2)
+
+L'échantillon comporte \textbf{400\,000 lignes} (vols) et \textbf{55 colonnes}, pour une empreinte
+mémoire de \textbf{95,32\,Mo}. La confrontation systématique avec le dictionnaire des données
+(\texttt{docs/\allowbreak dictionnaire\_\allowbreak donnees.csv}) confirme une correspondance exacte des 55 colonnes et de
+leurs rôles :
+\begin{itemize}
+  \item \textbf{1 variable cible} : \texttt{class} (\texttt{int8}) ;
+  \item \textbf{29 variables explicatives} utilisables avant le départ (11 issues du BTS et
+        16 variables météorologiques Open-Meteo, plus \texttt{year} et \texttt{month}) ;
+  \item \textbf{25 variables exclues} de la modélisation (20 variables de fuite de données,
+        4 variables redondantes et 1 identifiant quasi unique).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Répartition des types \textit{pandas} dans le jeu de données (55 colonnes)}
+\label{tab:types_pandas}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Type \textit{pandas}} & \textbf{Nombre} & \textbf{Colonnes concernées (exemples)} \\
+\midrule
+\texttt{float32}        & 31 & Météo (16), durées, distance, retards et causes BTS \\
+\texttt{category}       & 8  & \texttt{airline}, \texttt{origin}, \texttt{dest}, États, villes, \texttt{cancellation\_code} \\
+\texttt{Int16} / \texttt{Int32} & 9 & Horaires \texttt{hhmm} (6), \texttt{flight\_number}, identifiants BTS (2) \\
+\texttt{int8} / \texttt{int16}  & 3 & \texttt{class}, \texttt{month}, \texttt{year} \\
+\texttt{bool}           & 2  & \texttt{cancelled}, \texttt{diverted} \\
+\texttt{datetime64[ms]} & 1  & \texttt{flight\_date} \\
+\texttt{string}         & 1  & \texttt{tail\_number} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Statistiques descriptives}
-% TODO (M2)
+
+Le tableau~\ref{tab:stats_desc} résume les indicateurs de tendance centrale, de dispersion et de
+forme (asymétrie \textit{skewness}) des principales variables numériques explicatives, ainsi que de
+deux variables de retard exclues (\texttt{arr\_delay\_min} et \texttt{dep\_delay\_min}) présentées à
+titre de contexte.
+
+\begin{table}[H]
+\centering
+\caption{Statistiques descriptives des principales variables numériques ($n = 400\,000$)}
+\label{tab:stats_desc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{Moyenne} & \textbf{Écart-type} & \textbf{Min.} & \textbf{Médiane} & \textbf{Q3} & \textbf{Max.} & \textbf{Asym.} \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Variables explicatives (vol et météo au départ)}} \\
+\texttt{sched\_elapsed\_min} (min)     & 149,88 & 72,96  & 20,0   & 134,0  & 180,0  & 693,0  & 1,34 \\
+\texttt{distance\_mi} (miles)          & 846,57 & 602,59 & 31,0   & 693,0  & 1\,083,0 & 5\,095,0 & 1,41 \\
+\texttt{dep\_temperature\_2m\_mean} (°C) & 16,83 & 9,92  & $-40{,}6$ & 18,7 & 24,2   & 40,8   & $-0{,}74$ \\
+\texttt{dep\_precipitation\_sum} (mm)  & 2,65   & 6,61   & 0,0    & 0,0    & 1,8    & 169,7  & 4,76 \\
+\texttt{dep\_snowfall\_sum} (cm)       & 0,07   & 0,56   & 0,0    & 0,0    & 0,0    & 26,25  & 16,33 \\
+\texttt{dep\_wind\_speed\_10m\_max} (km/h) & 16,57 & 6,08 & 2,5    & 15,6   & 20,0   & 65,8   & 0,90 \\
+\texttt{dep\_pressure\_msl\_mean} (hPa) & 1\,016,38 & 6,04 & 970,5 & 1\,016,2 & 1\,019,6 & 1\,051,4 & 0,21 \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Variables exclues (contexte sur les retards réels)}} \\
+\texttt{arr\_delay\_min} (min)         & 9,01   & 62,80  & $-83{,}0$ & $-6{,}0$ & 12,0 & 3\,407,0 & 10,04 \\
+\texttt{dep\_delay\_min} (min)         & 14,40  & 60,44  & $-49{,}0$ & $-2{,}0$ & 11,0 & 3\,403,0 & 11,06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On observe trois profils statistiques distincts :
+\begin{itemize}
+  \item \textbf{Variables de vol asymétriques à droite} : \texttt{sched\_elapsed\_min} et
+        \texttt{distance\_mi} ont une moyenne nettement supérieure à leur médiane (asymétrie $\approx 1{,}4$),
+        en raison des vols transcontinentaux et vers Hawaï/Alaska (jusqu'à 5\,095\,miles).
+  \item \textbf{Variables météo continues} : la température présente une légère asymétrie à gauche
+        ($-0{,}74$) et la pression une distribution quasi symétrique autour de 1\,016,2\,hPa.
+  \item \textbf{Variables météo \textit{zero-inflated}} : plus de la moitié des vols ont des
+        précipitations nulles (médiane = 0,0\,mm) et plus de 95\,\% ont des chutes de neige nulles
+        ($Q_3 = 0{,}0$\,cm), ce qui explique les très fortes asymétries (4,76 et 16,33).
+\end{itemize}
 
 \section{Répartition de la classe et déséquilibre}
-% TODO (M2)
+
+Dans l'échantillon, la variable cible \texttt{class} présente un \textbf{déséquilibre modéré} :
+\begin{itemize}
+  \item \textbf{\texttt{class = 0} (à l'heure)} : 308\,612 vols, soit \textbf{77,15\,\%} ;
+  \item \textbf{\texttt{class = 1} (en retard $\geq 15$\,min)} : 91\,388 vols, soit \textbf{22,85\,\%}
+        (ratio de 3,38 vols à l'heure pour 1 vol en retard).
+\end{itemize}
+
+\paragraph{Pourquoi l'\textit{accuracy} seule est trompeuse.}
+Un modèle naïf qui prédirait systématiquement \texttt{0} (« à l'heure ») atteindrait déjà
+\textbf{77,15\,\% d'\textit{accuracy}}, mais avec un \textbf{rappel nul (0,00\,\%)} et un score
+\textbf{F1 nul (0,00)} sur la classe minoritaire des retards. L'évaluation au livrable 2 devra donc
+privilégier l'\textbf{AUC-ROC}, l'\textbf{AUC-PR}, le \textbf{rappel} et le \textbf{score F1} sur la
+classe \texttt{1}, complétés par des techniques de rééquilibrage (\texttt{class\_weight} ou SMOTE).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{exploration_repartition_classe.png}
+\caption{Répartition globale de la cible \texttt{class} et évolution mensuelle du taux de retard}
+\label{fig:exploration_classe}
+\end{figure}
+
+La figure~\ref{fig:exploration_classe} montre également une forte saisonnalité : le taux de retard
+culmine en été (28,4\,\%--28,6\,\% en juin--juillet 2025 et juillet 2026) et en décembre (26,9\,\%),
+contre un minimum en septembre 2025 (16,8\,\%).
 
 \section{Valeurs manquantes, doublons et valeurs aberrantes}
-% TODO (M2)
+
+\subsection*{Valeurs manquantes et doublons}
+
+\begin{itemize}
+  \item \textbf{Variables explicatives et cible} : \textbf{0\,\% de valeurs manquantes} sur l'ensemble
+        des 29 variables explicatives et sur \texttt{class}.
+  \item \textbf{Variables exclues} : seules 6 colonnes présentent des valeurs manquantes, toutes
+        appartenant à la liste de fuite de données : \texttt{cancellation\_code} (100\,\%, car les
+        vols annulés ont été filtrés par M1) et les 5 causes de retard \texttt{delay\_*\_min}
+        (77,15\,\%, soit exactement les 308\,612 vols sans retard).
+  \item \textbf{Doublons} : \textbf{0 doublon exact} sur les 55 colonnes et \textbf{0 doublon} sur
+        la clé métier \texttt{(flight\_date, airline, flight\_number, origin, dest, sched\_dep\_hhmm)}.
+\end{itemize}
+
+\subsection*{Contrôles de cohérence métier}
+
+Les vérifications automatisées (\texttt{exploration\_coherence.csv}) ne révèlent aucune erreur de
+format ou d'intégrité :
+\begin{itemize}
+  \item \textbf{Horaires \texttt{hhmm}} : 0 valeur invalide (minutes $\geq 60$ ou heures $> 24$).
+        On dénombre toutefois \textbf{13\,231 vols de nuit} (3,31\,\%) où \texttt{sched\_arr\_hhmm < sched\_dep\_hhmm} :
+        M5 devra utiliser \texttt{sched\_elapsed\_min} plutôt qu'une soustraction directe des horaires.
+  \item \textbf{Cohérence calendaire et géographique} : 0 écart entre \texttt{year}/\texttt{month} et
+        \texttt{flight\_date} ; 0 vol avec \texttt{origin == dest} ; 0 durée ou distance $\leq 0$.
+  \item \textbf{Cohérence météorologique} : 0 violation de l'ordre $T_{\min} \leq T_{\text{moy}} \leq T_{\max}$
+        et 0 valeur négative de précipitations, neige ou vent.
+  \item \textbf{Seuil de la cible} : les 2\,829 vols ayant exactement \texttt{arr\_delay\_min == 15} ont
+        tous \texttt{class = 1}, conformément à la définition officielle BTS ($\geq 15$\,min). Une
+        légère incohérence rédactionnelle (« $> 15$ » au lieu de « $\geq 15$ ») subsiste dans
+        \texttt{docs/decisions-donnees.md} et \texttt{src/config.py} et devra être harmonisée.
+\end{itemize}
+
+\subsection*{Valeurs aberrantes (méthode IQR vs P1/P99)}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des méthodes IQR et P1/P99 sur les variables numériques explicatives}
+\label{tab:outliers}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{Intervalle IQR} & \textbf{Outliers IQR} & \textbf{[P1 ; P99]} & \textbf{Hors P1/P99} \\
+\midrule
+\texttt{sched\_elapsed\_min}       & $[-32{,}5\,;\; 307{,}5]$     & 20\,303 (5,08\,\%) & $[51{,}0\,;\; 376{,}0]$    & 7\,956 (1,99\,\%) \\
+\texttt{distance\_mi}              & $[-614{,}5\,;\; 2\,101{,}5]$ & 23\,390 (5,85\,\%) & $[101{,}0\,;\; 2\,614{,}0]$ & 7\,791 (1,95\,\%) \\
+\texttt{dep\_temperature\_2m\_mean} & $[-9{,}3\,;\; 44{,}3]$      & 5\,052 (1,26\,\%)  & $[-10{,}6\,;\; 34{,}6]$    & 7\,897 (1,97\,\%) \\
+\texttt{dep\_precipitation\_sum}   & $[-2{,}7\,;\; 4{,}5]$        & 63\,536 (15,88\,\%) & $[0{,}0\,;\; 32{,}5]$     & 3\,971 (0,99\,\%) \\
+\texttt{dep\_snowfall\_sum}        & $[0{,}0\,;\; 0{,}0]$         & 18\,860 (4,71\,\%) & $[0{,}0\,;\; 1{,}89]$      & 3\,965 (0,99\,\%) \\
+\texttt{dep\_wind\_speed\_10m\_max} & $[0{,}5\,;\; 31{,}7]$       & 8\,086 (2,02\,\%)  & $[6{,}0\,;\; 34{,}7]$      & 7\,663 (1,92\,\%) \\
+\texttt{dep\_pressure\_msl\_mean}  & $[1\,002{,}6\,;\; 1\,029{,}8]$ & 15\,393 (3,85\,\%) & $[1\,001{,}4\,;\; 1\,033{,}1]$ & 7\,905 (1,98\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{exploration_outliers_boxplots.png}
+\caption{Dispersion et valeurs extrêmes des principales variables explicatives (pointillés : P1 et P99)}
+\label{fig:exploration_outliers}
+\end{figure}
+
+L'analyse du tableau~\ref{tab:outliers} et de la figure~\ref{fig:exploration_outliers} conduit à une
+recommandation essentielle pour M4 : la règle IQR ne doit \textbf{pas} être appliquée aux
+précipitations ni à la neige, car leur distribution concentrée en zéro conduit à classer à tort
+15,88\,\% des vols pluvieux et 100\,\% des vols neigeux comme aberrants — alors que ces épisodes sont
+précisément des facteurs explicatifs majeurs de retard. Les valeurs extrêmes observées (vols
+long-courriers, vents de tempête à 65,8\,km/h) sont toutes physiquement plausibles.
 
 \section{Variables catégorielles}
-% TODO (M2)
+
+\begin{table}[H]
+\centering
+\caption{Cardinalité, concentration et rareté des variables catégorielles}
+\label{tab:categorielles}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Variable} & \textbf{Rôle} & \textbf{Card.} & \textbf{Top 1} & \textbf{Top 5} & \textbf{Top 10} & \textbf{$<50$ vols} \\
+\midrule
+\texttt{airline}       & Explicative & 14     & WN (19,92\,\%) & 72,39\,\% & 92,46\,\% & 0 \\
+\texttt{origin}        & Explicative & 358    & ORD (4,90\,\%) & 21,24\,\% & 33,79\,\% & 109 \\
+\texttt{dest}          & Explicative & 356    & ORD (4,93\,\%) & 21,23\,\% & 33,84\,\% & 113 \\
+\texttt{origin\_state} & Explicative & 52     & CA (10,72\,\%) & 41,89\,\% & 61,53\,\% & 0 \\
+\texttt{route}         & Dérivée     & 6\,734 & SFO\_LAX (703) & 0,81\,\%  & 1,50\,\%  & 4\,140 \\
+\texttt{flight\_number} & Explicative & 6\,485 & 324 (174)      & 0,21\,\%  & 0,41\,\%  & 2\,577 \\
+\texttt{tail\_number}  & Exclue (ID) & 6\,356 & N491HA (156)   & 0,19\,\%  & 0,36\,\%  & 1\,810 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{exploration_categorielles.png}
+\caption{Distribution des 14 compagnies, des 15 principaux aéroports de départ et des 15 routes les plus fréquentes}
+\label{fig:exploration_categorielles}
+\end{figure}
+
+Deux constats majeurs ressortent pour l'encodage (M5) :
+\begin{enumerate}
+  \item \textbf{Asymétrie départ/arrivée} : deux petits aéroports (\texttt{HEZ} et \texttt{BQK})
+        apparaissent en origine (358 modalités) mais pas en destination (356 modalités). Les
+        encodeurs devront gérer les modalités inconnues (\texttt{handle\_unknown="ignore"}).
+  \item \textbf{Forte cardinalité et queue longue} : les 5 premières compagnies représentent 72,39\,\%
+        du trafic (adapté au \textit{One-Hot Encoding}), tandis que 61,5\,\% des 6\,734 routes
+        comptent moins de 50 vols (nécessitant un encodage fréquentiel ou cible calculé sur le train).
+\end{enumerate}
 
 \section{Rapport de qualité}
-% TODO (M2)
 
+Le tableau~\ref{tab:rapport_qualite} synthétise l'ensemble des problèmes identifiés et les décisions
+proposées à l'équipe pour les étapes suivantes.
+
+\begin{table}[H]
+\centering
+\caption{Rapport de qualité des données et plan d'action transmis à l'équipe}
+\label{tab:rapport_qualite}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.6cm}XX>{\raggedright\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Problème} & \textbf{Gravité} & \textbf{Constat chiffré} & \textbf{Décision proposée} & \textbf{Cible} \\
+\midrule
+Fuite de données & Critique & 20 colonnes BTS connues pendant ou après le vol présentes dans le Parquet & Supprimer ces 20 colonnes et valider par un test anti-fuite (arbre peu profond) & M4 \\
+Identifiant et redondances & Élevée & \texttt{tail\_number} (6\,356 val.), 2 IDs BTS et 2 noms de villes redondants & Supprimer ces 5 colonnes avant encodage & M4 \\
+Valeurs manquantes & Faible & 0\,\% sur les 29 explicatives ; manquants limités à \texttt{cancellation\_code} (100\,\%) et \texttt{delay\_*} (77,15\,\%) & Résolu automatiquement par la suppression des colonnes de fuite & M4 \\
+Déséquilibre des classes & Modérée & 22,85\,\% de retards (ratio 3,38:1) ; \textit{accuracy} naïve = 77,15\,\% & Évaluer par AUC-ROC, AUC-PR, F1 et rappel ; gérer le poids des classes en L2 & M2, M3, M4 \\
+Outliers météo \textit{zero-inflated} & Modérée & L'IQR marque 15,88\,\% (pluie) et 4,71\,\% (neige) car $Q_3 = 0$ & Ne pas écrêter par IQR ; conserver ou binariser / transformer en log & M4, M5 \\
+Outliers continus & Faible & Queues longues plausibles (distance max. 5\,095\,mi, vent max. 65,8\,km/h) & Tester un écrêtage P1/P99 uniquement pour les modèles linéaires & M4 \\
+Forte cardinalité & Élevée & 6\,734 routes (4\,140 $< 50$ vols) ; 2 aéroports absents en arrivée (\texttt{HEZ}, \texttt{BQK}) & One-Hot sur \texttt{airline} ; encodage fréquentiel sur aéroports et routes & M5 \\
+Vols de nuit & Attention & 13\,231 vols (3,31\,\%) avec \texttt{sched\_arr\_hhmm < sched\_dep\_hhmm} & Extraire l'heure (0--23) ; utiliser \texttt{sched\_elapsed\_min} & M4, M5 \\
+Incohérence doc. seuil & Mineure & Dataset conforme à $\geq 15$\,min (2\,829 vols à 15\,min ont \texttt{class=1}) ; 2 docs écrivent $> 15$ & Harmoniser la rédaction dans \texttt{decisions-donnees.md} et \texttt{src/config.py} & M1, M6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
