@@ -1,0 +1,43 @@
+{
+  "random_state": 42,
+  "source": "C:\\Users\\Mesrs\\projet-data-mining\\data\\sample\\flights_sample_meteo.parquet",
+  "cleaned_output": "C:\\Users\\Mesrs\\projet-data-mining\\data\\processed\\flights_cleaned_m4.parquet",
+  "shape_before": [
+    400000,
+    55
+  ],
+  "shape_after": [
+    400000,
+    30
+  ],
+  "target": "class",
+  "anti_leak_auc": 0.6591732525147587,
+  "removed_columns": [
+    "tail_number",
+    "origin_airport_id",
+    "origin_city",
+    "dest_airport_id",
+    "dest_city",
+    "dep_hhmm",
+    "dep_delay_min",
+    "dep_delayed_15",
+    "taxi_out_min",
+    "wheels_off_hhmm",
+    "wheels_on_hhmm",
+    "taxi_in_min",
+    "arr_hhmm",
+    "arr_delay_min",
+    "arr_delayed_15",
+    "cancelled",
+    "cancellation_code",
+    "diverted",
+    "actual_elapsed_min",
+    "air_time_min",
+    "delay_carrier_min",
+    "delay_weather_min",
+    "delay_nas_min",
+    "delay_security_min",
+    "delay_late_aircraft_min"
+  ],
+  "duplicates_removed": 0
+}

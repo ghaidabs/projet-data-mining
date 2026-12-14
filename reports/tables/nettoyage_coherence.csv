@@ -1,0 +1,4 @@
+colonne,test,nombre_incoherences
+sched_elapsed_min,durée positive,0
+distance_mi,distance strictement positive,0
+flight_date,date valide,0
