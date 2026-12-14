@@ -1,0 +1,37 @@
+mesure,lieu,groupe,vols,taux_pct
+Pluie (mm),départ,0,209647,19.0
+Pluie (mm),départ,0-2,94580,23.4
+Pluie (mm),départ,2-10,62495,28.9
+Pluie (mm),départ,10-25,25874,32.6
+Pluie (mm),départ,>25,7404,39.3
+Pluie (mm),arrivée,0,210530,19.4
+Pluie (mm),arrivée,0-2,94803,23.3
+Pluie (mm),arrivée,2-10,61868,28.2
+Pluie (mm),arrivée,10-25,25532,32.3
+Pluie (mm),arrivée,>25,7267,37.2
+Neige (cm),départ,0,381140,22.3
+Neige (cm),départ,0-1,11967,28.1
+Neige (cm),départ,1-5,5750,43.7
+Neige (cm),départ,>5,1143,58.4
+Neige (cm),arrivée,0,381482,22.5
+Neige (cm),arrivée,0-1,11783,26.7
+Neige (cm),arrivée,1-5,5643,34.8
+Neige (cm),arrivée,>5,1092,41.9
+Vent max (km/h),départ,≤15,183648,21.3
+Vent max (km/h),départ,15-25,178702,23.6
+Vent max (km/h),départ,25-35,34192,26.4
+Vent max (km/h),départ,>35,3458,30.6
+Vent max (km/h),arrivée,≤15,184216,21.2
+Vent max (km/h),arrivée,15-25,178404,23.6
+Vent max (km/h),arrivée,25-35,34026,26.9
+Vent max (km/h),arrivée,>35,3354,32.4
+Température (°C),départ,≤0,28162,27.9
+Température (°C),départ,0-10,64454,19.8
+Température (°C),départ,10-20,128746,20.7
+Température (°C),départ,20-28,142911,24.5
+Température (°C),départ,>28,35727,25.4
+Température (°C),arrivée,≤0,27942,26.1
+Température (°C),arrivée,0-10,64752,20.3
+Température (°C),arrivée,10-20,128840,21.5
+Température (°C),arrivée,20-28,142786,24.2
+Température (°C),arrivée,>28,35680,24.5
