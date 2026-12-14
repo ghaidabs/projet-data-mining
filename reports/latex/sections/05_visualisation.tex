@@ -4,18 +4,231 @@
 \chapter{Analyse descriptive et visualisation}
 \label{chap:visualisation}
 
+Ce chapitre étudie les liens entre les informations connues \textbf{avant le départ} et le retard à
+l'arrivée (\texttt{class = 1} si le retard est d'au moins 15~minutes), sur l'échantillon de
+400\,000 vols (notebook \texttt{03\_visualisation.ipynb}). Le taux de retard moyen est de
+\textbf{22,85\,\%}. Nous comparons des \emph{taux} et non des nombres de retards, car les compagnies
+et les aéroports les plus actifs en comptent mécaniquement davantage. Les classements ne retiennent
+que les modalités d'au moins 500~vols.
+
 \section{Taux de retard par compagnie, aéroport et période}
-% TODO (M3)
+
+\subsection{Compagnies et aéroports}
+
+Les taux vont de 16,8\,\% (Hawaiian, HA) à 27,8\,\% (JetBlue, B6). PSA (OH, 27,6\,\%), Frontier
+(F9, 27,5\,\%), Allegiant (G4, 26,7\,\%) et American (AA, 26,2\,\%) suivent JetBlue, tandis que
+Delta (DL, 19,7\,\%) est nettement sous la moyenne (figure~\ref{fig:vis_compagnie}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{visualisation/visualisation_taux_airline.png}
+\caption{Taux de retard par compagnie (en rouge : moyenne)}
+\label{fig:vis_compagnie}
+\end{figure}
+
+Au départ, Orlando Sanford (SFB, 33,1\,\%), Chicago O'Hare (ORD, 28,5\,\%) et Dallas--Fort Worth
+(DFW, 28,3\,\%) présentent les taux les plus élevés, contre environ 15\,\% à Lihue (LIH), Long Beach
+(LGB) et Anchorage (ANC). À l'arrivée, SFB atteint 37,9\,\% et les aéroports hawaïens OGG, LIH et
+KOA restent sous 14\,\% (figures~\ref{fig:vis_origin} et~\ref{fig:vis_dest}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{visualisation/visualisation_taux_origin.png}
+\caption{Les 15 aéroports de départ aux taux de retard les plus élevés}
+\label{fig:vis_origin}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{visualisation/visualisation_taux_dest.png}
+\caption{Les 15 aéroports d'arrivée aux taux de retard les plus élevés}
+\label{fig:vis_dest}
+\end{figure}
+
+\subsection{Mois, jour et heure prévue}
+
+Les deux années sont tracées séparément, 2026 s'arrêtant en août. Les retards culminent en juin et
+juillet (jusqu'à 28,6\,\%) et en décembre 2025 (26,9\,\%), avec un minimum en septembre 2025
+(16,8\,\%). Un même mois peut différer d'une année à l'autre : août passe de 22,6\,\% en 2025 à
+27,3\,\% en 2026 (figure~\ref{fig:vis_mois}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{visualisation/visualisation_taux_mois.png}
+\caption{Taux de retard par mois et par année}
+\label{fig:vis_mois}
+\end{figure}
+
+Le dimanche (26,5\,\%) est le jour le plus touché et le mardi (18,9\,\%) le moins touché
+(figure~\ref{fig:vis_jour}). L'effet de l'heure est plus marqué : le taux passe de 8,7\,\% pour les
+départs prévus à 5~h à un maximum de 33,7\,\% à 19~h (figure~\ref{fig:vis_heure}). Une explication
+plausible, non testée ici, est la propagation des retards d'un vol au suivant au cours de la journée.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{visualisation/visualisation_taux_jour_semaine.png}
+\caption{Taux de retard par jour de la semaine (1 = lundi)}
+\label{fig:vis_jour}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{visualisation/visualisation_taux_heure_dep.png}
+\caption{Taux de retard selon l'heure de départ prévue}
+\label{fig:vis_heure}
+\end{figure}
 
 \section{Distributions des variables numériques}
-% TODO (M3)
+
+La distance et la durée prévue sont fortement asymétriques à droite. Leurs médianes sont presque
+identiques dans les deux classes : 689 contre 721~miles pour la distance, 133 contre 135~minutes
+pour la durée (figures~\ref{fig:vis_distance} et~\ref{fig:vis_duree}). Ces variables, prises seules,
+séparent donc très mal les vols en retard des autres. L'âge de l'avion n'est pas disponible dans le
+jeu de données retenu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{visualisation/visualisation_distribution_distance_mi.png}
+\caption{Distribution de la distance et comparaison selon la classe}
+\label{fig:vis_distance}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{visualisation/visualisation_distribution_sched_elapsed_min.png}
+\caption{Distribution de la durée prévue et comparaison selon la classe}
+\label{fig:vis_duree}
+\end{figure}
+
+Les routes les plus fréquentes relient de grands aéroports (SFO--LAX, LGA--ORD, ORD--LGA). Leurs taux
+varient fortement, d'environ 13\,\% entre Maui et Honolulu à plus de 30\,\% sur ORD--LGA, LAX--SFO et
+DCA--BOS (figure~\ref{fig:vis_routes}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{visualisation/visualisation_routes.png}
+\caption{Les 15 routes les plus fréquentes}
+\label{fig:vis_routes}
+\end{figure}
 
 \section{Corrélations et liens avec la cible}
-% TODO (M3)
+
+La force des liens est mesurée par la corrélation de Spearman entre variables numériques, la
+corrélation point-bisériale $r$ avec la cible et le V de Cramér pour les variables catégorielles.
+Avec 400\,000 observations, même un lien négligeable est statistiquement significatif : nous jugeons
+donc la taille de l'effet et non la p-value. La direction du vent, qui est un angle, est écartée.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{visualisation/visualisation_correlation.png}
+\caption{Matrice de corrélation de Spearman}
+\label{fig:vis_correlation}
+\end{figure}
+
+La distance et la durée prévue sont presque redondantes ($\rho = 0{,}98$). Les températures au départ
+et à l'arrivée sont aussi liées ($\rho = 0{,}63$). Ces redondances sont à prendre en compte lors de
+la sélection de variables, en particulier pour les modèles linéaires.
+
+\begin{table}[H]
+\centering
+\caption{Liens les plus forts avec la cible}
+\label{tab:vis_liens}
+\begin{tabular}{@{}lr@{\hspace{2cm}}lr@{}}
+\toprule
+\textbf{Variable numérique} & $r$ & \textbf{Variable catégorielle} & \textbf{V} \\
+\midrule
+Heure de départ prévue & 0,180 & Heure de départ prévue & 0,192 \\
+Pluie au départ & 0,098 & Route$^{*}$ & 0,190 \\
+Pluie à l'arrivée & 0,090 & Aéroport de départ & 0,090 \\
+Neige au départ & 0,068 & Aéroport d'arrivée & 0,085 \\
+Vent à l'arrivée & 0,050 & Mois & 0,080 \\
+Pression au départ & $-0{,}047$ & Compagnie & 0,063 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{*}$ Valeur gonflée par les 6\,734 modalités, dont beaucoup sont rares.}
+\end{table}
+
+Tous les liens individuels restent faibles. La température moyenne ($r \approx 0{,}015$) et la
+distance ($r = 0{,}004$) n'ont pratiquement aucune relation linéaire avec le retard.
 
 \section{Effet de la météo}
-% TODO (M3)
+
+Chaque mesure est découpée en classes, afin de faire apparaître les effets non linéaires
+(tableau~\ref{tab:vis_meteo}).
+
+\begin{table}[H]
+\centering
+\caption{Taux de retard dans les conditions calmes et extrêmes (\%)}
+\label{tab:vis_meteo}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Mesure} & \textbf{Condition} & \textbf{Départ} & \textbf{Arrivée} \\
+\midrule
+Pluie & aucune & 19,0 & 19,4 \\
+      & plus de 25~mm & 39,3 & 37,2 \\
+Neige & aucune & 22,3 & 22,5 \\
+      & plus de 5~cm & 58,4 & 41,9 \\
+Vent maximal & au plus 15~km/h & 21,3 & 21,2 \\
+      & plus de 35~km/h & 30,6 & 32,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le taux de retard augmente régulièrement avec la pluie et avec le vent. La neige a l'effet le plus
+spectaculaire, mais les journées à plus de 5~cm ne concernent que 1\,143 vols au départ, ce qui
+explique sa faible corrélation globale.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{visualisation/visualisation_meteo_precipitation_sum.png}
+\caption{Taux de retard selon les précipitations}
+\label{fig:vis_pluie}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{visualisation/visualisation_meteo_snowfall_sum.png}
+\caption{Taux de retard selon la neige}
+\label{fig:vis_neige}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{visualisation/visualisation_meteo_wind_speed_10m_max.png}
+\caption{Taux de retard selon le vent maximal}
+\label{fig:vis_vent}
+\end{figure}
+
+La température a un effet non linéaire : le taux au départ est de 27,9\,\% à 0\,°C ou moins,
+d'environ 20\,\% entre 0 et 20\,°C, puis d'environ 25\,\% au-delà de 20\,°C
+(figure~\ref{fig:vis_temp}). C'est pourquoi sa corrélation linéaire est presque nulle.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{visualisation/visualisation_meteo_temperature_2m_mean.png}
+\caption{Taux de retard selon la température moyenne}
+\label{fig:vis_temp}
+\end{figure}
+
+\paragraph{Limite.} La météo utilisée est celle \emph{observée} le jour du vol. Avant le départ, seule
+une prévision serait disponible : ces liens sont donc probablement un peu optimistes.
 
 \section{Synthèse : conclusions clés}
-% TODO (M3)
 
+\begin{enumerate}
+  \item L'\textbf{heure de départ prévue} est le facteur individuel le plus fort (de 8,7 à 33,7\,\%).
+  \item Les \textbf{précipitations} au départ comme à l'arrivée font environ doubler le taux de retard
+        entre temps sec et forte pluie.
+  \item La \textbf{neige} abondante est rare mais très pénalisante (58,4\,\% au départ).
+  \item La \textbf{période} compte : été et décembre sont plus touchés que septembre.
+  \item Les \textbf{aéroports} et les \textbf{compagnies} présentent des écarts nets mais des liens
+        globaux faibles.
+  \item La \textbf{distance} et la \textbf{durée prévue} apportent peu et sont redondantes.
+  \item Aucune variable ne suffit à elle seule : la modélisation devra \textbf{combiner} les facteurs,
+        avec des modèles capables de saisir des effets non linéaires et des interactions.
+\end{enumerate}
+
+Ces résultats décrivent des \textbf{associations} et non des causes : le taux d'un aéroport, par
+exemple, peut aussi refléter les compagnies, les horaires et le climat qui lui sont propres.
