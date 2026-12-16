@@ -1,0 +1,51 @@
+colonne_sortie
+dep_is_rain
+arr_is_rain
+dep_is_snow
+any_bad_weather
+month
+sched_dep_hour
+sched_arr_hour
+distance_mi
+dep_temperature_2m_mean
+dep_precipitation_sum
+dep_snowfall_sum
+dep_wind_speed_10m_max
+dep_pressure_msl_mean
+arr_temperature_2m_mean
+arr_precipitation_sum
+arr_snowfall_sum
+arr_wind_speed_10m_max
+arr_pressure_msl_mean
+airline_AA
+airline_AS
+airline_B6
+airline_DL
+airline_F9
+airline_G4
+airline_HA
+airline_MQ
+airline_NK
+airline_OH
+airline_OO
+airline_UA
+airline_WN
+airline_YX
+season_automne
+season_ete
+season_hiver
+season_printemps
+day_of_week_0
+day_of_week_1
+day_of_week_2
+day_of_week_3
+day_of_week_4
+day_of_week_5
+day_of_week_6
+dep_time_of_day_apres-midi (12-17h)
+dep_time_of_day_matin (6-11h)
+dep_time_of_day_nuit (0-5h)
+dep_time_of_day_soir (18-23h)
+origin_freq
+dest_freq
+route_freq

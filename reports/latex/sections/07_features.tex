@@ -4,18 +4,127 @@
 \chapter{Transformation, encodage et sélection de variables}
 \label{chap:features}
 
+Ce chapitre décrit les variables créées à partir du jeu nettoyé par M4, la sélection de
+celles qui sont retenues et le pipeline de prétraitement réutilisé par toute l'équipe au
+livrable~2. Le code se trouve dans \texttt{src/features.py} et le notebook
+\texttt{notebooks/05\_features.ipynb}. Toutes les statistiques de sélection sont calculées
+sur le jeu d'\textbf{entraînement} uniquement (découpage stratifié 80/20,
+\texttt{random\_state = 42}).
+
+\paragraph{Écarts par rapport au cahier des charges.}
+Trois choix de l'équipe modifient la liste initiale. (i)~L'âge de l'avion n'est pas créé :
+le jeu retenu ne contient pas les caractéristiques des avions, et l'expérience menée par M1
+n'a mesuré aucun gain à les ajouter. (ii)~Le jour du mois est volontairement absent : combiné
+au mois, il identifie la date exacte et permettrait au modèle de « reconnaître » une
+journée perturbée, ce qu'on ne peut pas savoir à l'avance. (iii)~La météo est journalière
+(et non horaire) : les indicateurs décrivent donc la journée du vol.
+
 \section{Variables temporelles}
-% TODO (M5)
+À partir de la date du vol, on construit la saison météorologique, le jour de la semaine,
+un indicateur de week-end, un indicateur de jour férié fédéral américain, ainsi que la
+veille, le lendemain et la période de férié (jour férié, veille ou lendemain). Le mois est
+conservé. Ces variables résument les périodes de forte affluence et les effets de calendrier.
+
+L'heure de départ \emph{prévue} (0 à 23) est extraite de \texttt{sched\_dep\_hhmm} (par
+exemple 25 correspond à 0\,h\,25), de même que l'heure d'arrivée prévue. On ajoute un
+indicateur d'heure de pointe (départs prévus entre 6\,h et 9\,h ou entre 16\,h et 20\,h)
+et une tranche horaire (nuit, matin, après-midi, soir). On utilise l'heure planifiée et
+jamais l'heure réelle : au moment de la prédiction, seule la première est connue.
 
 \section{Variables de route et d'avion}
-% TODO (M5)
+La route est la concaténation \texttt{départ\_arrivée}. Sa fréquence, comme celles de
+l'aéroport de départ et de l'aéroport d'arrivée, est calculée sur le train (encodage
+fréquentiel, voir section~\ref{sec:features-pipeline}). La distance est également découpée en
+quatre catégories (moins de 500, 500 à 1\,500, 1\,500 à 2\,500 et plus de 2\,500 miles).
+Aucune variable d'avion n'est créée (voir ci-dessus).
 
 \section{Variables météo}
-% TODO (M5)
+Pour l'aéroport de départ et pour l'aéroport d'arrivée, on crée quatre indicateurs à partir
+de la météo journalière : pluie (cumul $\geq 1$\,mm), neige (cumul $> 0$\,cm), vent fort
+(vitesse maximale $\geq 30$\,km/h) et température extrême (minimum $\leq -5$\,\textdegree C ou
+maximum $\geq 35$\,\textdegree C). Un indicateur global signale au moins une de ces
+conditions défavorables au départ ou à l'arrivée. Le seuil de vent a été fixé à 30\,km/h car
+40\,km/h ne concerne que 0,2\,\% des vols et le nettoyage de M4 écrête cette variable
+autour de 35\,km/h.
+
+\begin{table}[H]
+\centering
+\caption{Effet des principaux indicateurs météo sur le taux de retard (train).}
+\begin{tabular}{lrrr}
+\toprule
+Indicateur & Part des vols (\%) & Retard si 1 (\%) & Retard si 0 (\%) \\
+\midrule
+Neige au départ & 4,7 & 34,9 & 22,3 \\
+Pluie au départ & 31,2 & 29,6 & 19,8 \\
+Pluie à l'arrivée & 31,0 & 28,8 & 20,2 \\
+Vent fort à l'arrivée & 3,1 & 29,4 & 22,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les vols partant un jour de neige ou de pluie sont nettement plus souvent en retard
+(figure~\ref{fig:features-indicateurs}). Il s'agit de corrélations : la météo est observée
+sur la journée entière et ne prouve pas à elle seule la cause d'un retard donné.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{features_effet_indicateurs.png}
+\caption{Écart de taux de retard entre vols avec et sans l'indicateur (train).}
+\label{fig:features-indicateurs}
+\end{figure}
 
 \section{Sélection de variables}
-% TODO (M5)
+La sélection croise trois mesures calculées sur un sous-échantillon de 100\,000 vols du
+train : la corrélation avec la cible, l'information mutuelle (qui capte aussi les liens non
+linéaires) et l'importance par forêt aléatoire (qui capte les interactions). Une colonne de
+bruit aléatoire sert de sonde : une variable moins importante que le bruit n'apporte rien
+de plus que le hasard. La règle, fixée avant d'examiner les résultats, est la suivante :
+une variable est retenue si son information mutuelle dépasse $0{,}001$ ou si son importance
+dépasse celle de la sonde ; parmi deux variables corrélées à plus de $0{,}90$, on garde la
+mieux classée. Les températures minimale et maximale (corrélées à 0,93--0,98 avec la
+moyenne) et la direction du vent (variable circulaire sans lien exploitable) ne sont pas
+candidates.
+
+Sur 38 candidates, \textbf{25 variables sont retenues} (figure~\ref{fig:features-selection}).
+Les plus informatives sont l'heure de départ prévue et l'heure d'arrivée prévue, suivies des
+précipitations au départ et à l'arrivée. Trois résultats méritent d'être soulignés :
+\begin{itemize}
+  \item les indicateurs de jour férié, de week-end, de vent fort et d'heure de pointe
+  n'apportent pas de signal supplémentaire une fois l'heure et la météo connues : ils sont
+  écartés ;
+  \item \texttt{sched\_elapsed\_min} est écartée car corrélée à 0,98 avec la distance ;
+  \item l'importance par arbres favorise les variables continues et à forte cardinalité,
+  d'où le croisement avec l'information mutuelle et la sonde.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{features_selection_importances.png}
+\caption{Importance par forêt aléatoire et information mutuelle (variables retenues en vert).}
+\label{fig:features-selection}
+\end{figure}
 
 \section{Pipeline de prétraitement}
-% TODO (M5)
+\label{sec:features-pipeline}
+Le pipeline scikit-learn enchaîne la création des variables (sans état) et un
+\texttt{ColumnTransformer} : les indicateurs binaires restent inchangés, les variables
+numériques sont normalisées (\texttt{StandardScaler}), la compagnie, la saison, le jour de
+la semaine et la tranche horaire sont encodés en One-Hot (les modalités inconnues sont
+ignorées), et les aéroports et la route reçoivent un encodage fréquentiel (0 pour une
+modalité jamais vue). Il produit 50 colonnes en sortie.
 
+Le pipeline est appliqué \textbf{après} le découpage train/test et appris sur le train
+uniquement. Normaliser ou compter les fréquences avant le découpage laisserait le test
+influencer la moyenne, l'écart-type et les fréquences, ce qui gonfle artificiellement les
+scores. Intégré à un \texttt{Pipeline} avec le modèle, il reste correct pendant la
+validation croisée.
+
+\paragraph{Contrôles anti-fuite.}
+Les colonnes d'entrée du pipeline sont toutes de rôle «~explicative~» dans le dictionnaire
+des données, et aucune variable créée n'utilise d'information postérieure au départ (contrôle
+automatique dans le notebook, vérifié avec M4). Un arbre de profondeur 4 entraîné sur les
+variables finales obtient une AUC de 0,659 sur le test, très loin du seuil d'alerte de 0,9.
+À titre de cohérence, un \texttt{HistGradientBoosting} aux paramètres par défaut atteint une
+AUC de 0,720 (AUC-PR de 0,457 contre 0,228 pour le modèle qui prédit toujours « à l'heure »),
+ce qui est réaliste pour ce problème où le retard reste en partie aléatoire. La comparaison
+rigoureuse des modèles relève du livrable~2.
