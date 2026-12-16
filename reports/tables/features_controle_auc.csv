@@ -1,0 +1,4 @@
+modele,auc_roc,auc_pr
+Toujours « à l'heure » (référence),0.5,0.228475
+Arbre profondeur 4,0.6586298040170582,0.3457034436684117
+HistGradientBoosting (défaut),0.7196387228504924,0.456902049919179

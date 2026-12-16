@@ -1,0 +1,26 @@
+variable,famille,description,colonnes_sources
+season,temps,saison météorologique (hiver/printemps/été/automne),flight_date
+day_of_week,temps,jour de la semaine (0 = lundi),flight_date
+is_weekend,temps,samedi ou dimanche,flight_date
+is_holiday,temps,jour férié fédéral américain,flight_date
+is_day_before_holiday,temps,veille de jour férié,flight_date
+is_day_after_holiday,temps,lendemain de jour férié,flight_date
+is_holiday_period,temps,"jour férié, veille ou lendemain",flight_date
+sched_dep_hour,heure,heure de départ prévue (0-23),sched_dep_hhmm
+sched_arr_hour,heure,heure d'arrivée prévue (0-23),sched_arr_hhmm
+is_peak_hour,heure,"départ prévu en heure de pointe (6-9 h, 16-20 h)",sched_dep_hhmm
+dep_time_of_day,heure,tranche horaire du départ (nuit/matin/après-midi/soir),sched_dep_hhmm
+route,route,route origine_destination,"origin, dest"
+distance_cat,route,catégorie de distance (4 classes),distance_mi
+dep_is_rain,météo,pluie au départ (>= 1 mm),dep_precipitation_sum
+arr_is_rain,météo,pluie à l'arrivée (>= 1 mm),arr_precipitation_sum
+dep_is_snow,météo,neige au départ (> 0 cm),dep_snowfall_sum
+arr_is_snow,météo,neige à l'arrivée (> 0 cm),arr_snowfall_sum
+dep_is_strong_wind,météo,vent fort au départ (>= 30 km/h),dep_wind_speed_10m_max
+arr_is_strong_wind,météo,vent fort à l'arrivée (>= 30 km/h),arr_wind_speed_10m_max
+dep_is_extreme_temp,météo,température extrême au départ (<= -5 °C ou >= 35 °C),"dep_temperature_2m_min, dep_temperature_2m_max"
+arr_is_extreme_temp,météo,température extrême à l'arrivée (<= -5 °C ou >= 35 °C),"arr_temperature_2m_min, arr_temperature_2m_max"
+any_bad_weather,météo,au moins un indicateur météo défavorable (départ ou arrivée),"dep_*, arr_*"
+origin_freq,encodage,fréquence de l'aéroport de départ (apprise sur le train),origin
+dest_freq,encodage,fréquence de l'aéroport d'arrivée (apprise sur le train),dest
+route_freq,encodage,fréquence de la route (apprise sur le train),route
