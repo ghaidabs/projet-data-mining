@@ -5,17 +5,98 @@
 \label{chap:features}
 
 \section{Variables temporelles}
-% TODO (M5)
+À partir de \texttt{flight\_date}, nous avons créé l'année, le mois, le jour de la semaine,
+le nom du jour, un indicateur de week-end et la saison (hiver, printemps, été, automne).
+Le calendrier fédéral des États-Unis sert à repérer les jours fériés ainsi que la veille et
+le lendemain d'un jour férié. Le \textbf{jour du mois n'est pas utilisé} : lors d'un split
+aléatoire, il pourrait identifier une journée particulière partagée entre les ensembles
+d'entraînement et de test.
+
+Les horaires planifiés au format HHMM sont convertis en heures de 0 à 23. Pour représenter
+le caractère cyclique de l'heure, l'heure de départ reçoit aussi deux composantes
+sinus/cosinus. L'indicateur d'heure de pointe est fixé à 1 pour les départs de 7 h à 9 h
+ou de 16 h à 19 h. Ces horaires sont prévus et disponibles avant le départ.
 
 \section{Variables de route et d'avion}
-% TODO (M5)
+La route dirigée est construite sous la forme \texttt{origin\_dest}. Le nombre de vols
+associés à chaque aéroport de départ, aéroport d'arrivée, route et couple
+\texttt{airline\_flight} est représenté par un encodage fréquentiel. Les fréquences sont
+calculées par \texttt{TrainFrequencyEncoder} lors du \texttt{fit} sur le train seulement ;
+une modalité absente du train reçoit la fréquence zéro au \texttt{transform}. Cela évite
+d'utiliser les fréquences du jeu de test pour fabriquer les variables.
+
+La distance est catégorisée en vols courts (au plus 500 miles), moyens (501 à 1\,500 miles)
+et longs (plus de 1\,500 miles), en complément de la distance numérique. L'âge de l'avion
+n'est pas créé : aucune variable d'année de fabrication n'est disponible et
+\texttt{tail\_number} a été retiré par M4 pour limiter la mémorisation d'identifiants.
 
 \section{Variables météo}
-% TODO (M5)
+Pour les aéroports de départ et d'arrivée, des indicateurs signalent la présence de
+précipitations (cumul supérieur à zéro), de neige (cumul supérieur à zéro), de vent fort
+(vitesse maximale d'au moins 30 km/h) et une température moyenne extrême (inférieure à
+0~°C ou supérieure à 30~°C). Les mesures météo numériques d'origine sont également
+conservées ; les seuils des indicateurs sont des choix exploratoires et non des seuils
+officiels de sécurité aérienne.
+
+\textbf{Limite de disponibilité :} les colonnes météo proviennent de l'archive historique
+journalière Open-Meteo, pas de prévisions archivées à l'heure de décision. En particulier,
+la météo journalière observée à destination ne peut pas être considérée comme assurément
+connue avant le départ. Ces variables sont donc des proxys analytiques ; une application
+opérationnelle devrait employer des prévisions disponibles à l'heure réelle de prédiction.
 
 \section{Sélection de variables}
-% TODO (M5)
+Les diagnostics sont calculés sur l'ensemble d'entraînement uniquement, après un split
+stratifié 80/20 avec \texttt{random\_state=42}. La corrélation de Pearson est utilisée
+pour les variables numériques, l'information mutuelle pour les associations numériques
+et catégorielles, et un arbre de décision (\texttt{max\_depth=8},
+\texttt{min\_samples\_leaf=100}, \texttt{class\_weight=balanced}) fournit une importance
+par impureté. Le jeu test n'est pas utilisé pour ordonner les variables.
+
+Sur le train, les plus fortes informations mutuelles sont observées pour l'année
+(0,036), le sinus de l'heure de départ planifiée (0,024), l'heure d'arrivée planifiée
+(0,023) et l'heure de départ planifiée (0,022). L'arbre attribue les importances agrégées
+les plus élevées à l'heure de départ (0,400), aux précipitations au départ (0,146) et à
+l'arrivée (0,091), au sinus de l'heure de départ (0,063) et aux chutes de neige au départ
+(0,051). Ces scores sont relatifs au modèle et à l'échantillon ; ils n'impliquent pas une
+relation causale et ne constituent pas, à eux seuls, un seuil automatique de suppression.
+Les variables sont conservées pour les comparaisons de modèles du livrable 2, où toute
+sélection supplémentaire devra être validée sur le train.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{m5_correlations.png}
+  \caption{Corrélations numériques avec la cible, calculées sur le train.}
+  \label{fig:m5-correlations}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{m5_information_mutuelle.png}
+  \caption{Variables classées par information mutuelle avec la cible sur le train.}
+  \label{fig:m5-mutual-info}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{m5_importance_arbre.png}
+  \caption{Importance agrégée des variables selon l'arbre de sélection entraîné sur le train.}
+  \label{fig:m5-tree-importance}
+\end{figure}
 
 \section{Pipeline de prétraitement}
-% TODO (M5)
+Le pipeline est ajusté après le découpage train/test et encapsule la création des variables
+ainsi que leur prétraitement. Les variables numériques sont imputées par la médiane puis
+standardisées ; les catégorielles sont imputées par \texttt{Inconnu} puis encodées par
+\texttt{OneHotEncoder(handle\_unknown=ignore)}. Les fréquences des aéroports, routes et
+couples compagnie-numéro de vol sont apprises sur le train. Une modalité catégorielle
+inconnue est ignorée par One-Hot et reçoit une fréquence nulle pour les encodages
+fréquentiels.
+
+Le préprocesseur est enregistré dans \texttt{models/preprocessor\_m5.joblib} et la table
+enrichie dans \texttt{data/processed/flights\_features\_m5.parquet}. La table exportée
+contient 400\,000 vols, 47 variables explicatives construites et la cible. Le fichier
+nettoyé M4 reste inchangé. Le notebook vérifie les dimensions train/test après
+transformation ainsi que le traitement d'une catégorie inconnue. Les transformations
+déterministes peuvent être calculées pour toutes les lignes ; les fréquences, imputations,
+normalisation et catégories One-Hot sont apprises à partir du train seulement.
 

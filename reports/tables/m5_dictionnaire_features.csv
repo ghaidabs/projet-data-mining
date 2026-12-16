@@ -1,0 +1,15 @@
+variables,source,définition et décision
+"year, month, weekday_name, is_weekend",Date de vol,Calendrier sans jour du mois
+season,Mois,"Hiver, printemps, été ou automne"
+"is_us_holiday, is_day_before_us_holiday, is_day_after_us_holiday",Calendrier fédéral US,Jour férié et veille/lendemain
+"scheduled_dep_hour, scheduled_arr_hour",Horaires HHMM planifiés,Heures prévues converties en heures 0–23
+scheduled_dep_hour_sin/cos,Heure de départ prévue,Encodage cyclique pour minuit et 23 h
+is_peak_hour,Heure de départ prévue,Départ entre 7–9 h ou 16–19 h
+route,origin + dest,"Route dirigée, départ vers arrivée"
+airline_flight,airline + flight_number,Code de vol utilisé pour un encodage fréquentiel
+distance_category,distance_mi,"Courte ≤500 mi, moyenne 501–1500 mi, longue >1500 mi"
+"dep/arr_rain, dep/arr_snow",Précipitations/neige,Indicateurs binaires si cumul > 0
+dep/arr_strong_wind,Vent maximal,Indicateur si vitesse ≥30 km/h
+dep/arr_temperature_extreme,Température moyenne,Indicateur si <0 °C ou >30 °C
+"origin, dest, route, airline_flight",Aéroports/route/vol,Fréquences apprises sur le train uniquement
+age de l'avion,tail_number absent après M4,Non créée : variable avion indisponible/exclue par M4
