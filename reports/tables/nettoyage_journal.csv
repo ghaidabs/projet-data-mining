@@ -1,0 +1,8 @@
+ordre,operation,detail,lignes_avant,lignes_apres,colonnes_avant,colonnes_apres
+1,chargement,Lecture de flights_sample_meteo.parquet,400000,400000,55,55
+2,suppression Data Leakage,tail_number; origin_airport_id; origin_city; dest_airport_id; dest_city; dep_hhmm; dep_delay_min; dep_delayed_15; taxi_out_min; wheels_off_hhmm; wheels_on_hhmm; taxi_in_min; arr_hhmm; arr_delay_min; arr_delayed_15; cancelled; cancellation_code; diverted; actual_elapsed_min; air_time_min; delay_carrier_min; delay_weather_min; delay_nas_min; delay_security_min; delay_late_aircraft_min,400000,400000,55,30
+3,traitement valeurs manquantes,aucune valeur manquante restante,400000,400000,30,30
+4,suppression doublons,0 doublon(s) supprime(s),400000,400000,30,30
+5,ecretage outliers,distance_mi (IQR); sched_elapsed_min (IQR); dep_temperature_2m_mean (1%-99%); dep_temperature_2m_min (1%-99%); dep_temperature_2m_max (1%-99%); dep_precipitation_sum (1%-99%); dep_snowfall_sum (1%-99%); dep_wind_speed_10m_max (1%-99%); dep_wind_direction_10m_dominant (1%-99%); dep_pressure_msl_mean (1%-99%); arr_temperature_2m_mean (1%-99%); arr_temperature_2m_min (1%-99%); arr_temperature_2m_max (1%-99%); arr_precipitation_sum (1%-99%); arr_snowfall_sum (1%-99%); arr_wind_speed_10m_max (1%-99%); arr_wind_direction_10m_dominant (1%-99%); arr_pressure_msl_mean (1%-99%),400000,400000,30,30
+6,verification types,dates converties; hhmm verifies; incoherences comptees,400000,400000,30,30
+7,test anti-fuite,arbre profondeur 4; AUC-ROC=0.6592,400000,400000,30,30

@@ -5,20 +5,148 @@
 \label{chap:nettoyage}
 
 \section{Colonnes exclues (fuite de données)}
-% TODO (M4)
+Le moment de prédiction est avant le départ. Toute variable observée seulement au départ,
+pendant le vol ou après son arrivée est donc retirée, de même que les variables redondantes
+ou susceptibles de mémoriser l'identité d'un avion. Au total, 25 colonnes sont exclues :
+
+\begin{itemize}
+  \item \textbf{Informations réelles de départ (5)} :
+  \texttt{dep\_hhmm}, \texttt{dep\_delay\_min}, \texttt{dep\_delayed\_15},
+  \texttt{taxi\_out\_min}, \texttt{wheels\_off\_hhmm}. Elles ne sont connues qu'au
+  moment du départ ou après celui-ci ; le retard au départ peut fortement révéler le retard
+  à l'arrivée.
+  \item \textbf{Informations réelles pendant/après le vol (5)} :
+  \texttt{wheels\_on\_hhmm}, \texttt{taxi\_in\_min}, \texttt{arr\_hhmm},
+  \texttt{actual\_elapsed\_min}, \texttt{air\_time\_min}. Elles décrivent le déroulement
+  ou le résultat réel du vol, et ne sont donc pas disponibles avant le départ.
+  \item \textbf{Cible et causes postérieures (7)} :
+  \texttt{arr\_delay\_min} et \texttt{arr\_delayed\_15} donnent directement la cible
+  \texttt{class} (ce dernier indicateur lui est identique). Les variables
+  \texttt{delay\_carrier\_min}, \texttt{delay\_weather\_min}, \texttt{delay\_nas\_min},
+  \texttt{delay\_security\_min} et \texttt{delay\_late\_aircraft\_min} attribuent après
+  coup les causes du retard.
+  \item \textbf{Annulation/déroutement (3)} :
+  \texttt{cancelled}, \texttt{cancellation\_code} et \texttt{diverted}. Les vols concernés
+  ont déjà été filtrés en amont ; ces colonnes sont constantes ou intégralement vides, et
+  relèvent d'un autre problème de prédiction.
+  \item \textbf{Redondance et identifiant (5)} :
+  \texttt{origin\_airport\_id}, \texttt{origin\_city}, \texttt{dest\_airport\_id} et
+  \texttt{dest\_city} répètent l'information des codes \texttt{origin}/\texttt{dest}.
+  \texttt{tail\_number}, quasi-identifiant de l'avion, est retiré pour limiter le risque
+  de mémorisation et de surapprentissage.
+\end{itemize}
+
+La liste complète et les motifs sont enregistrés dans le journal des transformations. Les
+30 colonnes restantes comprennent les variables explicatives disponibles avant le départ
+(date, compagnie, aéroports, horaires planifiés, distance et météo) ainsi que la cible
+\texttt{class}.
 
 \section{Traitement des valeurs manquantes}
-% TODO (M4)
+L'inspection du fichier source (400\,000 vols) révèle six colonnes avec des valeurs
+manquantes : \texttt{cancellation\_code} est vide pour les 400\,000 vols (100\,\%), tandis
+que chacune des cinq colonnes \texttt{delay\_*} est manquante pour 308\,612 vols (77,15\,\%).
+Ces manquants correspondent respectivement à une variable d'annulation et à des causes de
+retard renseignées après coup. Ces colonnes étant des fuites ou hors périmètre, elles sont
+retirées pour ces raisons, et non uniquement à cause de leur taux de valeurs manquantes.
+
+Après exclusion des 25 colonnes, les variables conservées ne présentent aucune valeur
+manquante. Ainsi, aucune imputation par médiane ou par la modalité \texttt{Inconnu} n'a été
+nécessaire dans ce jeu. Le seuil de suppression de 95\,\% est prévu pour d'éventuelles
+variables manquantes restantes, mais n'a pas entraîné de suppression supplémentaire.
+La distribution des manquants dans le fichier d'origine est représentée à la
+figure~\ref{fig:m4-manquants}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{nettoyage_manquants_avant.png}
+  \caption{Pourcentage de valeurs manquantes avant traitement pour les colonnes concernées.}
+  \label{fig:m4-manquants}
+\end{figure}
 
 \section{Doublons et valeurs aberrantes}
-% TODO (M4)
+Le contrôle des lignes complètes ne détecte aucun doublon : 0 doublon sur 400\,000 lignes.
+Aucune ligne n'est donc supprimée à cette étape.
+
+Les valeurs extrêmes sont écrêtées plutôt que supprimées, afin de conserver les vols et
+limiter l'influence des observations rares. La méthode IQR est appliquée à
+\texttt{distance\_mi} et \texttt{sched\_elapsed\_min}. Les bornes supérieures obtenues sont
+respectivement 2\,101,5 miles et 307,5 minutes ; 23\,390 et 20\,303 observations dépassent
+respectivement ces bornes. Les bornes inférieures théoriques IQR sont négatives
+(−614,5 miles et −32,5 minutes) et ne conduisent à aucun écrêtage inférieur.
+
+Pour les 16 variables météo numériques de départ et d'arrivée, les percentiles 1 et 99
+servent de bornes d'écrêtage. Par exemple, les précipitations au départ sont bornées entre
+0 et 32,5 mm et celles à l'arrivée entre 0 et 32,2 mm. Le nombre d'observations au-delà
+des bornes est consigné par variable dans
+\texttt{reports/tables/nettoyage\_outliers.csv}. Les codes, dates et horaires HHMM ne sont
+pas considérés comme des mesures continues pour cette analyse.
+La figure~\ref{fig:m4-outliers} compare certaines distributions avant et après traitement.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{nettoyage_outliers_avant_apres.png}
+  \caption{Distribution de variables représentatives avant et après écrêtage des outliers.}
+  \label{fig:m4-outliers}
+\end{figure}
 
 \section{Contrôle des types et formats}
-% TODO (M4)
+Les types sont inspectés avec \texttt{df.info()}. La date \texttt{flight\_date} est convertie
+avec \texttt{to\_datetime}. Les heures planifiées \texttt{sched\_dep\_hhmm} et
+\texttt{sched\_arr\_hhmm} restent des entiers HHMM : les deux colonnes couvrent les valeurs
+1 à 2359 et aucune valeur ne présente de minutes invalides. Les contrôles détectent
+également 0 durée planifiée négative, 0 distance non positive et 0 date invalide. Ces
+vérifications ne nécessitent donc aucune suppression de ligne ou correction supplémentaire.
 
 \section{Test anti-fuite}
-% TODO (M4)
+Le test utilise un arbre de décision de profondeur maximale 4, avec
+\texttt{class\_weight=balanced}. Un échantillon reproductible de 100\,000 vols est séparé
+en train/test stratifié 80/20 (\texttt{random\_state=42}); l'imputation et le codage
+catégoriel sont inclus dans un pipeline ajusté sur le train. Sur les 20\,000 vols de test,
+l'AUC-ROC est de \textbf{0,6592}. Cette valeur est cohérente avec un signal prédictif
+modéré et est très inférieure au seuil indicatif de 0,90 associé à un résultat suspect :
+le test ne met donc pas en évidence de fuite manifeste.
+
+Les variables les plus importantes sont l'heure de départ planifiée
+(\texttt{sched\_dep\_hhmm}, importance 0,609), les précipitations au départ (0,158) et à
+l'arrivée (0,126), puis la neige au départ (0,083). L'heure planifiée est connue avant le
+départ, elle n'est donc pas une fuite. Les importances et le score sont exportés dans
+\texttt{reports/tables/nettoyage\_test\_antifuite.csv} et
+\texttt{reports/tables/nettoyage\_test\_antifuite\_importances.csv}.
+
+\textbf{Limite à signaler :} la météo jointe est une observation historique journalière,
+utilisée comme approximation d'une prévision. Pour une application réellement « avant le
+départ », la météo observée de la journée complète, en particulier à l'aéroport d'arrivée,
+peut contenir de l'information indisponible au moment de la prédiction. Le score de l'arbre
+ne suffit pas à exclure cette fuite temporelle subtile ; il faudra privilégier des prévisions
+météo archivées à l'heure de décision ou présenter cette limite dans l'interprétation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{nettoyage_test_antifuite_importances.png}
+  \caption{Importance des variables dans le test anti-fuite effectué avec un arbre peu profond.}
+  \label{fig:m4-antifuite}
+\end{figure}
 
 \section{Journal des transformations}
-% TODO (M4)
+Le nettoyage fait passer la base de \textbf{400\,000 lignes et 55 colonnes à
+400\,000 lignes et 30 colonnes}. Les 25 colonnes retirées sont celles décrites plus haut ;
+aucune ligne n'est supprimée, car le dataset est déjà filtré des vols annulés/déviés,
+ne contient aucun doublon et les outliers sont écrêtés. La cible reste inchangée :
+308\,612 vols en classe 0 et 91\,388 en classe 1. Le nombre de lignes identique avant/après
+est donc attendu ; la réduction porte sur les colonnes et l'écrêtage des valeurs, pas sur
+la suppression d'observations.
+
+Le dataset nettoyé est exporté séparément sous
+\texttt{data/processed/flights\_cleaned\_m4.parquet}. Le journal complet est disponible
+dans \texttt{reports/tables/nettoyage\_journal.csv} ; les tableaux détaillés des valeurs
+manquantes, doublons, outliers, types, cohérence et test anti-fuite sont enregistrés dans
+\texttt{reports/tables/}. Le fichier partagé
+\texttt{data/sample/flights\_sample\_meteo.parquet} n'est jamais modifié.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{nettoyage_comparaison_lignes.png}
+  \caption{Nombre de lignes conservées avant et après le nettoyage M4 (aucune ligne supprimée).}
+  \label{fig:m4-dimensions}
+\end{figure}
 

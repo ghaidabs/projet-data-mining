@@ -1,0 +1,2 @@
+echantillon_test,taille_train,taille_test,profondeur,auc_roc,alerte_fuite
+100000,80000,20000,4,0.6591732525147587,False
