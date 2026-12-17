@@ -1,0 +1,5 @@
+cluster,nb_aeroports,vols_train,taux_retard,log_volume,distance_moy,part_soir,pluie_moy,neige_moy,vent_moy,temp_moy,exemples,part_vols
+Grands hubs,42,230441,0.23,3.634,966.806,0.304,2.762,0.052,16.543,18.237,"ORD, DEN, ATL, DFW, PHX, LAX",0.72
+Régionaux intermédiaires,50,41444,0.203,2.812,610.638,0.223,3.282,0.032,18.106,18.473,"RDU, MSY, MCI, IND, CMH, PIT",0.13
+Nord froid et neigeux,39,18472,0.232,2.593,649.471,0.188,2.59,0.21,18.294,10.113,"CLE, MKE, BDL, BUF, ANC, GRR",0.058
+Ponctuels à climat doux,27,18910,0.171,2.72,633.495,0.18,1.254,0.027,14.568,17.344,"SJC, SNA, OAK, BUR, ONT, ABQ",0.059

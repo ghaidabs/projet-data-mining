@@ -1,0 +1,159 @@
+origin,cluster,vols_train,taux_retard
+ORD,Grands hubs,15671,0.2866
+DEN,Grands hubs,14782,0.261
+ATL,Grands hubs,14256,0.2373
+DFW,Grands hubs,14243,0.2803
+PHX,Grands hubs,9133,0.2143
+LAX,Grands hubs,8667,0.1899
+CLT,Grands hubs,8515,0.255
+LAS,Grands hubs,8133,0.2186
+SEA,Grands hubs,7564,0.2176
+MCO,Grands hubs,7413,0.2566
+SFO,Grands hubs,6778,0.2212
+BOS,Grands hubs,6550,0.2438
+DCA,Grands hubs,6253,0.2703
+LGA,Grands hubs,5957,0.2694
+DTW,Grands hubs,5581,0.2216
+SLC,Grands hubs,5454,0.1637
+EWR,Grands hubs,5308,0.2302
+IAH,Grands hubs,5277,0.2363
+MSP,Grands hubs,5211,0.2026
+MIA,Grands hubs,5151,0.2716
+BNA,Grands hubs,4884,0.2353
+JFK,Grands hubs,4596,0.2461
+SAN,Grands hubs,4502,0.219
+PHL,Grands hubs,4472,0.2632
+BWI,Grands hubs,4338,0.2337
+AUS,Grands hubs,4029,0.2311
+FLL,Grands hubs,4006,0.2716
+TPA,Grands hubs,3579,0.2221
+MDW,Grands hubs,3495,0.2544
+DAL,Grands hubs,3253,0.2748
+PDX,Grands hubs,2998,0.1751
+STL,Grands hubs,2951,0.2165
+HNL,Grands hubs,2658,0.1595
+IAD,Grands hubs,2643,0.2058
+SMF,Grands hubs,2582,0.1805
+HOU,Grands hubs,2473,0.2289
+RSW,Grands hubs,1683,0.208
+SJU,Grands hubs,1674,0.2168
+PBI,Grands hubs,1364,0.2397
+OGG,Grands hubs,1129,0.163
+KOA,Grands hubs,736,0.1508
+SFB,Grands hubs,499,0.3327
+CLE,Nord froid et neigeux,1849,0.2006
+MKE,Nord froid et neigeux,1283,0.2362
+BDL,Nord froid et neigeux,1013,0.2507
+BUF,Nord froid et neigeux,934,0.2345
+ANC,Nord froid et neigeux,916,0.1517
+GRR,Nord froid et neigeux,913,0.207
+GEG,Nord froid et neigeux,846,0.1631
+COS,Nord froid et neigeux,608,0.2105
+MSN,Nord froid et neigeux,574,0.2247
+ALB,Nord froid et neigeux,570,0.2754
+BZN,Nord froid et neigeux,555,0.2378
+SYR,Nord froid et neigeux,487,0.2341
+ROC,Nord froid et neigeux,480,0.2708
+HPN,Nord froid et neigeux,463,0.2527
+PWM,Nord froid et neigeux,463,0.2052
+CID,Nord froid et neigeux,376,0.2314
+ASE,Nord froid et neigeux,361,0.3102
+DAY,Nord froid et neigeux,353,0.2153
+FSD,Nord froid et neigeux,352,0.2017
+FAR,Nord froid et neigeux,342,0.2398
+ATW,Nord froid et neigeux,337,0.2255
+SBN,Nord froid et neigeux,320,0.3062
+RDM,Nord froid et neigeux,283,0.1908
+JAC,Nord froid et neigeux,281,0.2633
+RAP,Nord froid et neigeux,280,0.2536
+FWA,Nord froid et neigeux,278,0.2842
+BTV,Nord froid et neigeux,276,0.2754
+MHT,Nord froid et neigeux,254,0.2087
+ISP,Nord froid et neigeux,241,0.2407
+TVC,Nord froid et neigeux,241,0.2739
+GRB,Nord froid et neigeux,231,0.2468
+JNU,Nord froid et neigeux,229,0.1878
+PIA,Nord froid et neigeux,226,0.2345
+CAK,Nord froid et neigeux,214,0.3178
+BIL,Nord froid et neigeux,212,0.1651
+FCA,Nord froid et neigeux,211,0.2085
+IDA,Nord froid et neigeux,211,0.2133
+EGE,Nord froid et neigeux,208,0.2644
+FAI,Nord froid et neigeux,201,0.1194
+SJC,Ponctuels à climat doux,2044,0.1644
+SNA,Ponctuels à climat doux,1984,0.191
+OAK,Ponctuels à climat doux,1569,0.181
+BUR,Ponctuels à climat doux,1366,0.1735
+ONT,Ponctuels à climat doux,1183,0.1623
+ABQ,Ponctuels à climat doux,1133,0.1739
+BOI,Ponctuels à climat doux,1066,0.1717
+RNO,Ponctuels à climat doux,940,0.2128
+TUS,Ponctuels à climat doux,898,0.1659
+ELP,Ponctuels à climat doux,781,0.1857
+PSP,Ponctuels à climat doux,759,0.195
+LGB,Ponctuels à climat doux,707,0.1457
+FAT,Ponctuels à climat doux,627,0.2169
+SBA,Ponctuels à climat doux,398,0.1709
+EUG,Ponctuels à climat doux,389,0.1748
+PGD,Ponctuels à climat doux,357,0.2017
+PSC,Ponctuels à climat doux,298,0.1208
+AZA,Ponctuels à climat doux,292,0.1884
+LBB,Ponctuels à climat doux,291,0.1375
+MSO,Ponctuels à climat doux,262,0.187
+STS,Ponctuels à climat doux,242,0.1942
+MFR,Ponctuels à climat doux,239,0.1255
+SBP,Ponctuels à climat doux,236,0.1992
+GJT,Ponctuels à climat doux,218,0.1468
+MRY,Ponctuels à climat doux,218,0.1422
+SGU,Ponctuels à climat doux,212,0.1509
+DRO,Ponctuels à climat doux,201,0.1443
+RDU,Régionaux intermédiaires,2458,0.205
+MSY,Régionaux intermédiaires,2221,0.2278
+MCI,Régionaux intermédiaires,2213,0.1979
+IND,Régionaux intermédiaires,2171,0.193
+CMH,Régionaux intermédiaires,2056,0.1809
+PIT,Régionaux intermédiaires,1990,0.1975
+SAT,Régionaux intermédiaires,1871,0.1881
+CVG,Régionaux intermédiaires,1540,0.2266
+JAX,Régionaux intermédiaires,1320,0.2068
+OMA,Régionaux intermédiaires,1150,0.1809
+CHS,Régionaux intermédiaires,1107,0.1924
+MEM,Régionaux intermédiaires,1099,0.2111
+OKC,Régionaux intermédiaires,1065,0.1934
+SDF,Régionaux intermédiaires,1056,0.1875
+ORF,Régionaux intermédiaires,913,0.2114
+RIC,Régionaux intermédiaires,846,0.2104
+SAV,Régionaux intermédiaires,841,0.2152
+TUL,Régionaux intermédiaires,820,0.1683
+BHM,Régionaux intermédiaires,781,0.1793
+SRQ,Régionaux intermédiaires,777,0.1956
+LIH,Régionaux intermédiaires,725,0.1352
+PVD,Régionaux intermédiaires,704,0.1946
+GSP,Régionaux intermédiaires,657,0.1933
+PNS,Régionaux intermédiaires,655,0.1924
+DSM,Régionaux intermédiaires,652,0.1871
+LIT,Régionaux intermédiaires,617,0.2204
+TYS,Régionaux intermédiaires,607,0.2026
+MYR,Régionaux intermédiaires,601,0.2629
+XNA,Régionaux intermédiaires,600,0.2433
+VPS,Régionaux intermédiaires,531,0.2316
+ICT,Régionaux intermédiaires,488,0.2295
+AVL,Régionaux intermédiaires,445,0.2629
+GSO,Régionaux intermédiaires,445,0.2157
+ECP,Régionaux intermédiaires,436,0.2294
+PIE,Régionaux intermédiaires,430,0.2512
+MAF,Régionaux intermédiaires,426,0.1878
+LEX,Régionaux intermédiaires,424,0.2005
+SGF,Régionaux intermédiaires,404,0.2252
+EYW,Régionaux intermédiaires,373,0.2279
+HSV,Régionaux intermédiaires,367,0.2098
+ILM,Régionaux intermédiaires,334,0.1976
+JAN,Régionaux intermédiaires,292,0.1781
+ITO,Régionaux intermédiaires,283,0.1272
+SHV,Régionaux intermédiaires,269,0.2416
+MDT,Régionaux intermédiaires,261,0.1648
+CAE,Régionaux intermédiaires,259,0.2085
+STT,Régionaux intermédiaires,232,0.2112
+CHA,Régionaux intermédiaires,220,0.1955
+AMA,Régionaux intermédiaires,209,0.1531
+MFE,Régionaux intermédiaires,203,0.1823

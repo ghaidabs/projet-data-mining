@@ -5,8 +5,114 @@
 \label{chap:conclusion_l1}
 
 \section{Bilan du livrable 1}
-% TODO (M6)
+
+Ce premier livrable couvre les trois premières phases de CRISP-DM : compréhension du
+métier, compréhension des données et préparation des données.
+
+\paragraph{Compréhension du métier (chapitres~\ref{chap:introduction}
+et~\ref{chap:comprehension_metier}).}
+Le problème est posé comme une \textbf{classification binaire} : prédire, \textbf{avant le
+départ}, si un vol arrivera avec au moins 15 minutes de retard (définition officielle
+BTS/FAA). Ce moment de prédiction fixe la règle qui a guidé toute la préparation : aucune
+information connue seulement au départ, pendant ou après le vol ne peut être utilisée.
+
+\paragraph{Données (chapitres~\ref{chap:donnees} et~\ref{chap:exploration}).}
+Le jeu livré compte \textbf{400\,000 vols} intérieurs américains (janvier 2025 -- août
+2026, 14 compagnies, 358 aéroports), tirés aléatoirement avec stratification par mois après
+retrait des vols annulés et déviés, et enrichis de la météo journalière Open-Meteo aux
+aéroports de départ et d'arrivée (aucun vol sans météo). La proportion de retards
+(22,8\,\%) est conservée par l'échantillonnage. Ce \textbf{déséquilibre modéré} rend
+l'accuracy trompeuse : un modèle qui prédit toujours « à l'heure » atteint 77\,\%
+d'accuracy sans rien détecter.
+
+\paragraph{Analyse descriptive (chapitre~\ref{chap:visualisation}).}
+L'heure de départ prévue est le facteur individuel le plus fort (taux de retard de 8,7\,\%
+à 33,7\,\% selon l'heure) ; la pluie double environ le taux de retard et la neige abondante
+le porte à plus de 58\,\% ; l'été et décembre sont les périodes les plus touchées. Les
+aéroports et les compagnies présentent des écarts nets mais des liens globaux faibles, et
+aucune variable ne suffit seule.
+
+\paragraph{Nettoyage et fuite de données (chapitre~\ref{chap:nettoyage}).}
+Vingt-cinq colonnes sont exclues (informations réelles de départ et d'arrivée, causes des
+retards, cible et dérivés, identifiants et doublons), ce qui ramène le jeu à 30 colonnes
+sans supprimer de vol. Le \textbf{test anti-fuite} (arbre de profondeur 4) obtient une AUC
+de 0,66, très loin du seuil d'alerte de 0,9 : aucune fuite manifeste ne subsiste.
+
+\paragraph{Variables (chapitre~\ref{chap:features}).}
+Des variables temporelles, horaires, de route et météo ont été créées ; 25 d'entre elles
+sont retenues après sélection croisée (corrélation, information mutuelle, importance par
+forêt aléatoire, sonde de bruit). Un \textbf{pipeline de prétraitement} scikit-learn
+(création des variables, normalisation, One-Hot, encodage fréquentiel), appris sur le train
+uniquement, est sauvegardé dans \texttt{models/preprocessing\_pipeline.joblib} pour toute
+l'équipe. À titre indicatif, un modèle de boosting par défaut atteint déjà une AUC de 0,72.
+
+\paragraph{Clustering (chapitre~\ref{chap:clustering}).}
+Les aéroports de départ se répartissent en quatre profils : grands hubs congestionnés,
+aéroports du Nord froids et neigeux, aéroports régionaux intermédiaires, et aéroports
+ponctuels à climat doux. Le retard d'un aéroport est donc lié à deux facteurs, la
+\textbf{congestion} et le \textbf{climat}. Les compagnies se distinguent surtout par la
+\textbf{gravité} de leurs retards. Ces profils, appris sur le train, se retrouvent sur le
+test.
+
+\paragraph{En résumé.}
+Le jeu de données est propre, représentatif et sans fuite manifeste ; les facteurs de
+retard sont identifiés ; leur effet est réel mais modéré pris un par un. Il faudra donc des
+modèles capables de \textbf{combiner} les variables et de capter des effets non linéaires,
+et des performances modestes (AUC de l'ordre de 0,65 à 0,75) sont attendues.
 
 \section{Perspectives pour la modélisation}
-% TODO (M6)
 
+Le livrable~2 couvre les phases 4 à 6 de CRISP-DM : modélisation, évaluation et
+déploiement.
+
+\paragraph{Protocole commun.}
+Tous les modèles seront évalués de la même manière, fixée en début de livrable :
+\begin{itemize}
+  \item un jeu de test commun de 20\,\% (découpage stratifié, \texttt{random\_state = 42},
+  fonction \texttt{split\_train\_test}), jamais utilisé pour régler les hyperparamètres ;
+  \item une validation croisée stratifiée à 5 plis sur le train ;
+  \item un \texttt{Pipeline} associant le prétraitement du chapitre~\ref{chap:features} et
+  le modèle, pour qu'aucune statistique ne soit apprise sur les données de validation ;
+  \item des métriques adaptées au déséquilibre : rappel, précision, F1, AUC-ROC et AUC-PR,
+  en plus de l'accuracy, de la matrice de confusion et du temps d'entraînement ;
+  \item un \textbf{modèle de référence} qui prédit toujours « à l'heure » (AUC 0,5, AUC-PR
+  0,23, rappel nul), pour mesurer l'apport réel de chaque modèle.
+\end{itemize}
+
+\paragraph{Modèles prévus.}
+Régression logistique et Naive Bayes (références interprétables), KNN et arbre de
+décision, Random Forest et XGBoost, SVM et réseau de neurones. Les algorithmes coûteux
+(KNN, SVM à noyau) seront entraînés sur un sous-échantillon, ce qui sera précisé dans le
+rapport.
+
+\paragraph{Déséquilibre des classes.}
+Les pondérations de classes, SMOTE et le sous-échantillonnage seront comparés, toujours à
+l'intérieur du \texttt{Pipeline} et sur le train uniquement. Le \textbf{seuil de décision}
+sera ensuite réglé selon l'objectif métier : privilégier le rappel pour ne pas manquer de
+retards, ou la précision pour éviter les fausses alertes.
+
+\paragraph{Variables candidates issues de ce livrable.}
+Le cluster de l'aéroport de départ (\texttt{origin\_cluster}), et éventuellement celui de
+la compagnie, sera testé comme variable supplémentaire à partir de la table de
+correspondance apprise sur le train. Son apport sera mesuré en validation croisée face à
+l'encodage fréquentiel des aéroports déjà présent dans le pipeline.
+
+\paragraph{Points de vigilance.}
+\begin{itemize}
+  \item \textbf{Météo} : la météo jointe est l'observation de la journée complète, utilisée
+  comme approximation d'une prévision. Elle peut contenir de l'information postérieure à
+  l'heure de départ ; l'importance des variables météo devra être interprétée avec
+  prudence, et l'application devra s'appuyer sur des prévisions.
+  \item \textbf{Généralisation dans le temps} : le découpage aléatoire mélange les dates.
+  Un découpage temporel (les 20\,\% de vols les plus récents en test, option déjà prévue
+  dans \texttt{split\_train\_test}) permettra de vérifier que les performances tiennent
+  sur une période future.
+  \item \textbf{Résultats trop beaux} : une AUC proche de 0,9 ou plus devra être traitée
+  comme un signal de fuite avant toute conclusion.
+\end{itemize}
+
+\paragraph{Déploiement.}
+Le pipeline final (prétraitement et modèle) sera sauvegardé avec \texttt{joblib}, exposé
+par une API (\texttt{/predict}) qui renvoie la classe et la probabilité de retard, et
+utilisé par une interface Streamlit où l'utilisateur saisit la compagnie, les aéroports,
+la date, l'heure prévue et la météo.

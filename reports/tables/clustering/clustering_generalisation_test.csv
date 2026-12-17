@@ -1,0 +1,6 @@
+origin_cluster,taux_retard_train,taux_retard_test,vols_test,part_vols_test
+Grands hubs,0.2386,0.239,57513,0.7189
+Régionaux intermédiaires,0.2019,0.2024,10421,0.1303
+Nord froid et neigeux,0.2259,0.2147,4635,0.0579
+Ponctuels à climat doux,0.1758,0.1846,4702,0.0588
+Autre (petit aéroport),0.2101,0.2063,2729,0.0341
