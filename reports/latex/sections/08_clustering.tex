@@ -4,18 +4,352 @@
 \chapter{Clustering}
 \label{chap:clustering}
 
+Le clustering est une analyse \textbf{non supervisée} : il regroupe des individus qui se
+ressemblent sans utiliser d'étiquette. On l'applique ici à deux niveaux : les
+\textbf{aéroports de départ} et les \textbf{compagnies}, afin de dégager des profils
+interprétables et de préparer une variable candidate pour la modélisation. Le code se
+trouve dans \texttt{notebooks/06\_clustering.ipynb} ; les figures et tableaux sont exportés
+dans \texttt{reports/figures/clustering/} et \texttt{reports/tables/clustering/}.
+
+\paragraph{Règle anti-fuite.}
+Les profils agrégés, en particulier le taux de retard, sont calculés sur le jeu
+d'\textbf{entraînement} uniquement (découpage commun 80/20 stratifié,
+\texttt{random\_state = 42}, fonction \texttt{split\_train\_test} de
+\texttt{src/features.py}). Le jeu de test ne sert qu'à vérifier, à la fin, que les profils
+se retrouvent sur des vols jamais vus (section~\ref{sec:clustering-lien}).
+
 \section{Clustering des aéroports de départ (K-Means)}
-% TODO (M6)
+\label{sec:clustering-kmeans}
+
+\subsection{Profil de chaque aéroport}
+Chaque aéroport de départ est décrit par huit variables agrégées sur le train
+(tableau~\ref{tab:clustering-variables}). On ne conserve que les aéroports ayant au moins
+200 vols dans le train : en dessous, le taux de retard repose sur trop peu de vols pour être
+fiable (avec 200 vols et un taux de 20\,\%, l'intervalle de confiance à 95\,\% fait déjà
+$\pm 5{,}5$ points). On obtient \textbf{158 aéroports sur 358}, qui représentent
+\textbf{96,6\,\% des vols} du train.
+
+\begin{table}[H]
+\centering
+\caption{Variables décrivant chaque aéroport de départ (calculées sur le train).}
+\label{tab:clustering-variables}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Variable & Signification \\
+\midrule
+\texttt{taux\_retard} & part des vols arrivés avec au moins 15 minutes de retard \\
+\texttt{log\_volume} & $\log_{10}$ du nombre de vols (taille ; échelle log car très asymétrique) \\
+\texttt{distance\_moy} & distance moyenne des vols (miles) : réseau court ou long-courrier \\
+\texttt{part\_soir} & part des départs planifiés après 17\,h \\
+\texttt{pluie\_moy}, \texttt{neige\_moy} & cumul journalier moyen de pluie (mm) et de neige (cm) \\
+\texttt{vent\_moy}, \texttt{temp\_moy} & vent maximal (km/h) et température moyenne (\textdegree C) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Standardisation}
+K-Means et le clustering hiérarchique reposent sur la \textbf{distance euclidienne}. Sans
+mise à l'échelle, la distance (plusieurs centaines de miles) écraserait le taux de retard
+(compris entre 0 et 1). Chaque variable est donc centrée et réduite (moyenne 0,
+écart-type 1) avec \texttt{StandardScaler}.
+
+\subsection{Choix du nombre de clusters}
+K-Means partitionne les aéroports en $k$ groupes en minimisant l'\textbf{inertie}, somme
+des distances au carré entre chaque aéroport et le centre de son groupe. Deux critères
+guident le choix de $k$ (figure~\ref{fig:clustering-k}) :
+\begin{itemize}
+  \item la \textbf{méthode du coude} : l'inertie baisse toujours quand $k$ augmente ; on
+  cherche le point à partir duquel ajouter un cluster n'apporte presque plus rien ;
+  \item le \textbf{score de silhouette} : pour chaque aéroport, on compare la distance
+  moyenne à son propre cluster ($a$) et au cluster voisin le plus proche ($b$),
+  $s = (b - a) / \max(a, b)$. Il vaut entre $-1$ et $1$ : proche de 1, l'aéroport est bien
+  placé ; proche de 0, il est à la frontière de deux clusters ; négatif, il serait mieux
+  dans le cluster voisin.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{clustering/clustering_aeroports_coude_silhouette.png}
+\caption{Inertie (méthode du coude) et silhouette moyenne selon $k$ (K-Means, $k = 2$ à 10).}
+\label{fig:clustering-k}
+\end{figure}
+
+\textbf{Nous retenons $k = 4$.}
+\begin{itemize}
+  \item \textbf{Coude} : l'inertie chute fortement de $k = 2$ à 3 ($-175$), encore nettement
+  de 3 à 4 ($-86$), puis ne baisse plus que de façon régulière ($-67$, $-52$, $-42$\dots).
+  Le coude se situe entre 3 et 4.
+  \item \textbf{Silhouette} : les scores sont faibles et presque identiques pour tous les $k$
+  (entre 0,19 et 0,22 ; 0,199 pour $k = 4$, 0,218 pour $k = 3$). Un écart de 0,02 n'est pas
+  significatif : les aéroports ne forment pas des groupes bien séparés mais un
+  \textbf{continuum} de profils, ce qui est attendu pour des aéroports réels. La silhouette
+  ne permet donc pas de trancher, et nous ne la présentons pas comme un argument en faveur
+  de $k = 4$.
+  \item \textbf{Interprétabilité} (argument décisif) : passer de 3 à 4 clusters isole un
+  groupe d'aéroports secondaires de la côte Ouest qui devient le cluster le plus cohérent
+  de la partition (silhouette moyenne 0,26, aucun aéroport mal placé) et le plus
+  ponctuel. Au-delà de 4, les nouveaux clusters redécoupent surtout les hubs selon le
+  climat, sans profil nouveau.
+  \item \textbf{Stabilité} : à $k = 4$, K-Means et le clustering hiérarchique s'accordent
+  bien (section~\ref{sec:clustering-hierarchique}).
+\end{itemize}
+
+\subsection{Profils obtenus}
+Les numéros de cluster produits par K-Means sont arbitraires. Les clusters sont donc nommés
+\textbf{par règle} à partir de leur centre : le plus gros volume donne les \emph{grands
+hubs}, la température la plus basse le \emph{Nord froid et neigeux}, le taux de retard le
+plus bas les \emph{ponctuels à climat doux}, et le cluster restant les \emph{régionaux
+intermédiaires}. Les noms ne dépendent ainsi pas de la numérotation.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Profil moyen des quatre clusters d'aéroports de départ (K-Means, $k = 4$, train).}
+\label{tab:clustering-profils}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Cluster & Aéroports & Vols (\%) & Retard (\%) & Distance & Soir (\%) & Neige (cm) & Temp. (\textdegree C) \\
+\midrule
+Grands hubs & 42 & 72,0 & 23,0 & 967 & 30,4 & 0,05 & 18,2 \\
+Régionaux intermédiaires & 50 & 13,0 & 20,3 & 611 & 22,3 & 0,03 & 18,5 \\
+Nord froid et neigeux & 39 & 5,8 & 23,2 & 649 & 18,8 & 0,21 & 10,1 \\
+Ponctuels à climat doux & 27 & 5,9 & 17,1 & 633 & 18,0 & 0,03 & 17,3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le taux de retard du tableau~\ref{tab:clustering-profils} est la moyenne des taux des
+aéroports du cluster ; pondéré par le nombre de vols, il atteint 23,9\,\% pour les grands
+hubs. La figure~\ref{fig:clustering-heatmap} donne le profil de chaque cluster en
+écarts-types par rapport à la moyenne des aéroports.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{clustering/clustering_aeroports_profils_heatmap.png}
+\caption{Profil standardisé des clusters d'aéroports (écart à la moyenne, en écarts-types).}
+\label{fig:clustering-heatmap}
+\end{figure}
+
+\subsection{Projection sur l'ACP}
+L'\textbf{analyse en composantes principales} (ACP) cherche les combinaisons linéaires des
+huit variables standardisées qui conservent le plus de variance. Projeter les aéroports sur
+les deux premières composantes permet de visualiser en 2D des clusters calculés en 8D
+(figure~\ref{fig:clustering-acp}). Ces deux axes conservent \textbf{52\,\% de la variance}
+(30,6\,\% et 21,7\,\%).
+\begin{itemize}
+  \item \textbf{PC1, axe « taille et hub »} : le volume (0,51), la part de départs le soir
+  (0,50), la température (0,41) et la distance (0,38) tirent vers la droite, la neige
+  ($-0{,}38$) vers la gauche. Les hubs sont à droite, les aéroports du Nord à gauche.
+  \item \textbf{PC2, axe « difficulté opérationnelle »} : la neige (0,53) et le taux de
+  retard (0,51) tirent vers le haut, la température ($-0{,}45$) vers le bas. Les hubs du
+  Nord-Est et du Midwest (ORD, BOS, LGA, EWR, DEN) sont en haut, les hubs ensoleillés du
+  Sud-Ouest (PHX, LAS, LAX) plus bas.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{clustering/clustering_aeroports_acp.png}
+\caption{Aéroports de départ projetés sur les deux premières composantes principales ; la
+taille des points est proportionnelle au volume, les flèches indiquent la contribution de
+chaque variable.}
+\label{fig:clustering-acp}
+\end{figure}
+
+La silhouette par aéroport (figure~\ref{fig:clustering-silhouette}) confirme que le cluster
+\emph{ponctuels à climat doux} est le plus net (silhouette moyenne 0,26, aucun aéroport à
+silhouette négative) et que les \emph{grands hubs} sont le groupe le moins homogène
+(0,18, 9,5\,\% d'aéroports à silhouette négative).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{clustering/clustering_aeroports_silhouette.png}
+\caption{Coefficient de silhouette de chaque aéroport, par cluster.}
+\label{fig:clustering-silhouette}
+\end{figure}
 
 \section{Clustering hiérarchique}
-% TODO (M6)
+\label{sec:clustering-hierarchique}
+Le clustering \textbf{hiérarchique ascendant} part d'un cluster par aéroport et fusionne à
+chaque étape les deux groupes les plus proches. Avec le critère de \textbf{Ward}, on
+fusionne les deux groupes dont l'union augmente le moins l'inertie intra-cluster : c'est le
+même objectif que K-Means, ce qui rend la comparaison pertinente. Le
+\textbf{dendrogramme} (figure~\ref{fig:clustering-dendrogramme}) retrace l'historique des
+fusions ; la hauteur d'une fusion mesure la perte d'homogénéité. On le coupe en quatre
+clusters pour comparer avec K-Means.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{clustering/clustering_aeroports_dendrogramme.png}
+\caption{Dendrogramme des 158 aéroports de départ (méthode de Ward) et coupe en quatre clusters.}
+\label{fig:clustering-dendrogramme}
+\end{figure}
+
+L'accord entre les deux partitions est mesuré par l'\textbf{indice de Rand ajusté} (ARI),
+qui vaut 1 pour deux partitions identiques et 0 pour un accord dû au hasard. À $k = 4$,
+\textbf{ARI = 0,66} : l'accord est bon (il varie de 0,58 à 0,70 pour $k$ entre 3 et 7,
+le maximum étant atteint à $k = 5$). Le tableau~\ref{tab:clustering-croisement} montre où
+les deux méthodes divergent.
+
+\begin{table}[H]
+\centering
+\caption{Croisement des clusters K-Means (lignes) et Ward (colonnes), en nombre d'aéroports.}
+\label{tab:clustering-croisement}
+\begin{tabular}{lrrrr}
+\toprule
+K-Means \textbackslash{} Ward & 1 & 2 & 3 & 4 \\
+\midrule
+Grands hubs & 0 & \textbf{33} & 6 & 3 \\
+Régionaux intermédiaires & 1 & 5 & 1 & \textbf{43} \\
+Nord froid et neigeux & \textbf{33} & 0 & 6 & 0 \\
+Ponctuels à climat doux & 0 & 0 & \textbf{26} & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les deux méthodes retrouvent quasiment les mêmes groupes \emph{Nord froid} (33 sur 39),
+\emph{ponctuels} (26 sur 27) et \emph{intermédiaires} (43 sur 50). Le désaccord porte
+surtout sur les \emph{grands hubs}, dont une partie est rattachée par Ward à d'autres
+groupes : ce sont aussi les aéroports à la silhouette la plus faible. Les profils sont
+donc \textbf{robustes à la méthode}, sauf à la frontière entre les hubs et les autres
+groupes. La silhouette de la partition de Ward est un peu plus faible (0,169 contre 0,199
+pour K-Means). Nous conservons donc K-Means, dont les centres s'appliquent en outre
+directement à de nouveaux aéroports, ce que le dendrogramme ne permet pas.
 
 \section{Clustering des compagnies}
-% TODO (M6)
+\label{sec:clustering-compagnies}
+Les 14 compagnies sont décrites par leur \textbf{profil de ponctualité}, calculé sur le
+train : taux de retard, part de vols avec plus de 60 minutes de retard, retard moyen des
+vols en retard, volume ($\log_{10}$), distance moyenne et part de départs le soir. Le retard
+à l'arrivée sert ici uniquement à \emph{décrire} les compagnies a posteriori ; ce n'est pas
+une variable explicative d'un modèle.
 
-\section{Interprétation des clusters}
-% TODO (M6)
+Avec seulement 14 individus, le clustering hiérarchique est le plus lisible : chaque feuille
+du dendrogramme est une compagnie (figure~\ref{fig:clustering-compagnies}). Les silhouettes
+sont proches pour tous les $k$ testés (0,27 à 0,28) ; on retient le maximum, $k = 5$, qui
+isole Hawaiian Airlines, dont le réseau insulaire n'est comparable à aucun autre, et sépare
+les compagnies régionales des grandes compagnies. K-Means donne exactement la même partition
+(ARI = 1).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{clustering/clustering_compagnies_dendrogramme_acp.png}
+\caption{Dendrogramme des compagnies (Ward, coupe en cinq groupes) et projection sur l'ACP.}
+\label{fig:clustering-compagnies}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Profils de ponctualité des groupes de compagnies (train), du plus au moins ponctuel.}
+\label{tab:clustering-compagnies}
+\begin{tabular}{lrrrr}
+\toprule
+Compagnies & Retard (\%) & Retard $> 60$ min (\%) & Retard moyen si retard (min) & Soir (\%) \\
+\midrule
+HA & 16,6 & 3,8 & 56 & 21,0 \\
+MQ, OO, YX (régionales) & 20,9 & 8,1 & 77 & 27,6 \\
+AS, DL, UA, WN & 21,5 & 6,6 & 63 & 28,6 \\
+AA, B6, F9, NK & 26,2 & 10,5 & 80 & 32,0 \\
+G4, OH & 27,2 & 11,6 & 97 & 27,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le premier axe de l'ACP (48\,\% de la variance) est un axe de \textbf{gravité des retards}
+(taux de retard, part de plus de 60 minutes et retard moyen) ; le second oppose les réseaux
+longs à départs tardifs aux réseaux courts. Deux enseignements : les grandes compagnies de
+réseau et Southwest ont un taux de retard moyen mais des retards \textbf{moins longs} ;
+les régionales ont un taux proche mais des retards plus longs, car elles dépendent des hubs
+de leurs partenaires. G4 et OH cumulent fréquence et gravité des retards.
+
+\section{Interprétation des clusters et lien avec la prédiction}
+\label{sec:clustering-lien}
+
+\subsection{Ce que disent les clusters}
+\begin{itemize}
+  \item \textbf{Grands hubs} (ORD, DEN, ATL, DFW, PHX, LAX\dots) : 42 aéroports pour 72\,\%
+  des vols ; vols longs et nombreux départs le soir. Les retards y viennent surtout de la
+  \textbf{congestion} et de leur accumulation au fil de la journée.
+  \item \textbf{Nord froid et neigeux} (CLE, MKE, BDL, BUF, ANC, GRR\dots) : aéroports petits
+  ou moyens, mais 4 à 7 fois plus de neige et 8\,\textdegree C de moins que les autres. Ils
+  sont aussi souvent en retard que les hubs malgré un trafic faible : effet du
+  \textbf{climat}.
+  \item \textbf{Ponctuels à climat doux} (SJC, SNA, OAK, BUR, ONT, ABQ\dots) : aéroports
+  secondaires de l'Ouest, secs, peu venteux et avec peu de départs le soir ; le taux de
+  retard le plus bas (17,1\,\%).
+  \item \textbf{Régionaux intermédiaires} (RDU, MSY, MCI, IND, CMH, PIT\dots) : aéroports
+  moyens, réseau court, climat sans extrême ; proches de la moyenne (20,3\,\%).
+\end{itemize}
+Le retard au départ d'un aéroport est donc porté par \textbf{deux facteurs} : la congestion
+(taille, départs tardifs) et le climat (neige, froid). Cela recoupe les conclusions du
+chapitre~\ref{chap:visualisation} : poids de l'heure de départ, effet de la neige et des
+précipitations, écarts nets entre aéroports mais liens globaux faibles.
+
+\subsection{Les profils généralisent-ils ?}
+Pour qu'un cluster puisse devenir une variable explicative, il doit être calculé sur le
+train uniquement (c'est le cas) et rester discriminant sur des vols jamais vus. On associe
+donc chaque vol du \textbf{test} au cluster de son aéroport de départ, via la table de
+correspondance apprise sur le train ; les aéroports absents de cette table reçoivent la
+modalité « Autre (petit aéroport) » (3,4\,\% des vols du test).
+
+\begin{table}[H]
+\centering
+\caption{Taux de retard par cluster d'aéroport de départ, sur le train et sur le test.}
+\label{tab:clustering-generalisation}
+\begin{tabular}{lrrr}
+\toprule
+Cluster & Retard train (\%) & Retard test (\%) & Vols du test (\%) \\
+\midrule
+Grands hubs & 23,9 & 23,9 & 71,9 \\
+Régionaux intermédiaires & 20,2 & 20,2 & 13,0 \\
+Nord froid et neigeux & 22,6 & 21,5 & 5,8 \\
+Ponctuels à climat doux & 17,6 & 18,5 & 5,9 \\
+Autre (petit aéroport) & 21,0 & 20,6 & 3,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{clustering/clustering_generalisation_test.png}
+\caption{Taux de retard par cluster d'aéroport de départ : train et test.}
+\label{fig:clustering-generalisation}
+\end{figure}
+
+Les taux du test restent à environ un point de ceux du train
+(tableau~\ref{tab:clustering-generalisation}) : les profils \textbf{généralisent}. Le lien
+entre cluster et retard est très significatif (test du $\chi^2$ sur le test :
+$\chi^2 = 140$, 4 degrés de liberté, $p \approx 3 \times 10^{-29}$) mais \textbf{faible
+pris isolément} (V de Cramér = 0,04). Le cluster seul ne prédit donc pas le retard, ce qui
+est cohérent avec un phénomène en grande partie aléatoire et avec l'AUC modérée attendue.
+
+\subsection{Usage proposé pour la modélisation}
+La variable \texttt{origin\_cluster} est proposée comme \textbf{variable candidate} au
+livrable~2. Elle résume 358 aéroports en cinq modalités interprétables et fournit une
+information utile pour les aéroports rares, pour lesquels l'encodage fréquentiel est peu
+informatif. La table \texttt{clustering\_aeroports\_mapping.csv}, apprise sur le train,
+s'applique telle quelle au test et à l'application. Son apport réel sera mesuré en
+validation croisée, en comparaison avec l'encodage fréquentiel des aéroports déjà présent
+dans le pipeline (section~\ref{sec:features-pipeline}).
+
+\paragraph{Limite.}
+La météo utilisée ici est une moyenne sur toute la période : elle décrit le
+\textbf{climat} de l'aéroport et non la météo du jour du vol, qui reste portée par les
+variables \texttt{dep\_*} et \texttt{arr\_*}.
 
 \section{Reproductibilité}
-% TODO (M6)
-
+\label{sec:clustering-reproductibilite}
+\begin{itemize}
+  \item La graine \texttt{RANDOM\_STATE = 42} (définie dans \texttt{src/config.py}) fixe le
+  découpage, K-Means (20 initialisations) et l'ACP ; le clustering de Ward est déterministe.
+  \item Les clusters sont nommés par règle à partir de leurs centres : les noms restent
+  identiques même si K-Means numérote ses clusters autrement.
+  \item Les notebooks s'exécutent dans l'ordre de leur numéro : \texttt{01\_collecte}
+  (téléchargement Kaggle et Open-Meteo, nécessite un jeton Kaggle) puis
+  \texttt{02\_exploration}, \texttt{03\_visualisation}, \texttt{04\_nettoyage},
+  \texttt{05\_features} et \texttt{06\_clustering}, qui repartent de l'échantillon versionné
+  dans \texttt{data/sample/}.
+  \item L'environnement est figé dans \texttt{requirements.txt} (Python 3.14,
+  pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1) ; les étapes d'installation et
+  d'exécution sont décrites dans le \texttt{README.md}.
+\end{itemize}
