@@ -237,17 +237,17 @@ proposées à l'équipe pour les étapes suivantes.
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.6cm}XX>{\raggedright\arraybackslash}p{1.5cm}@{}}
 \toprule
-\textbf{Problème} & \textbf{Gravité} & \textbf{Constat chiffré} & \textbf{Décision proposée} & \textbf{Cible} \\
+\textbf{Problème} & \textbf{Gravité} & \textbf{Constat chiffré} & \textbf{Décision proposée} \\
 \midrule
-Fuite de données & Critique & 20 colonnes BTS connues pendant ou après le vol présentes dans le Parquet & Supprimer ces 20 colonnes et valider par un test anti-fuite (arbre peu profond) & M4 \\
-Identifiant et redondances & Élevée & \texttt{tail\_number} (6\,356 val.), 2 IDs BTS et 2 noms de villes redondants & Supprimer ces 5 colonnes avant encodage & M4 \\
-Valeurs manquantes & Faible & 0\,\% sur les 29 explicatives ; manquants limités à \texttt{cancellation\_code} (100\,\%) et \texttt{delay\_*} (77,15\,\%) & Résolu automatiquement par la suppression des colonnes de fuite & M4 \\
-Déséquilibre des classes & Modérée & 22,85\,\% de retards (ratio 3,38:1) ; \textit{accuracy} naïve = 77,15\,\% & Évaluer par AUC-ROC, AUC-PR, F1 et rappel ; gérer le poids des classes en L2 & M2, M3, M4 \\
-Outliers météo \textit{zero-inflated} & Modérée & L'IQR marque 15,88\,\% (pluie) et 4,71\,\% (neige) car $Q_3 = 0$ & Ne pas écrêter par IQR ; conserver ou binariser / transformer en log & M4, M5 \\
-Outliers continus & Faible & Queues longues plausibles (distance max. 5\,095\,mi, vent max. 65,8\,km/h) & Tester un écrêtage P1/P99 uniquement pour les modèles linéaires & M4 \\
-Forte cardinalité & Élevée & 6\,734 routes (4\,140 $< 50$ vols) ; 2 aéroports absents en arrivée (\texttt{HEZ}, \texttt{BQK}) & One-Hot sur \texttt{airline} ; encodage fréquentiel sur aéroports et routes & M5 \\
-Vols de nuit & Attention & 13\,231 vols (3,31\,\%) avec \texttt{sched\_arr\_hhmm < sched\_dep\_hhmm} & Extraire l'heure (0--23) ; utiliser \texttt{sched\_elapsed\_min} & M4, M5 \\
-Incohérence doc. seuil & Mineure & Dataset conforme à $\geq 15$\,min (2\,829 vols à 15\,min ont \texttt{class=1}) ; 2 docs écrivent $> 15$ & Harmoniser la rédaction dans \texttt{decisions-donnees.md} et \texttt{src/config.py} & M1, M6 \\
+Fuite de données & Critique & 20 colonnes BTS connues pendant ou après le vol présentes dans le Parquet & Supprimer ces 20 colonnes et valider par un test anti-fuite (arbre peu profond) \\
+Identifiant et redondances & Élevée & \texttt{tail\_number} (6\,356 val.), 2 IDs BTS et 2 noms de villes redondants & Supprimer ces 5 colonnes avant encodage \\
+Valeurs manquantes & Faible & 0\,\% sur les 29 explicatives ; manquants limités à \texttt{cancellation\_code} (100\,\%) et \texttt{delay\_*} (77,15\,\%) & Résolu automatiquement par la suppression des colonnes de fuite \\
+Déséquilibre des classes & Modérée & 22,85\,\% de retards (ratio 3,38:1) ; \textit{accuracy} naïve = 77,15\,\% & Évaluer par AUC-ROC, AUC-PR, F1 et rappel ; gérer le poids des classes en L2 \\
+Outliers météo \textit{zero-inflated} & Modérée & L'IQR marque 15,88\,\% (pluie) et 4,71\,\% (neige) car $Q_3 = 0$ & Ne pas écrêter par IQR ; conserver ou binariser / transformer en log \\
+Outliers continus & Faible & Queues longues plausibles (distance max. 5\,095\,mi, vent max. 65,8\,km/h) & Tester un écrêtage P1/P99 uniquement pour les modèles linéaires \\
+Forte cardinalité & Élevée & 6\,734 routes (4\,140 $< 50$ vols) ; 2 aéroports absents en arrivée (\texttt{HEZ}, \texttt{BQK}) & One-Hot sur \texttt{airline} ; encodage fréquentiel sur aéroports et routes \\
+Vols de nuit & Attention & 13\,231 vols (3,31\,\%) avec \texttt{sched\_arr\_hhmm < sched\_dep\_hhmm} & Extraire l'heure (0--23) ; utiliser \texttt{sched\_elapsed\_min} \\
+Incohérence doc. seuil & Mineure & Dataset conforme à $\geq 15$\,min (2\,829 vols à 15\,min ont \texttt{class=1}) ; 2 docs écrivent $> 15$ & Harmoniser la rédaction dans \texttt{decisions-donnees.md} et \texttt{src/config.py} \\
 \bottomrule
 \end{tabularx}
 \end{table}
