@@ -18,4 +18,7 @@ kaggle==2.2.5
 requests==2.34.2   # API Open-Meteo (src/meteo.py)
 six==1.17.0
 
-# Livrable 2 (à ajouter par M6) : fastapi, uvicorn, streamlit, pytest, shap
+# Tests (tests/ : pytest depuis la racine du dépôt)
+pytest==9.2.0
+
+# Livrable 2 (à ajouter par M6) : fastapi, uvicorn, streamlit, shap

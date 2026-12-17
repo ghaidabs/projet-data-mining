@@ -21,6 +21,30 @@ Open-Meteo -- \textit{Historical Weather API}~\cite{openmeteo} & Réanalyses mé
 \end{tabularx}
 \end{table}
 
+\subsection*{Choix du jeu de données : écart par rapport au jeu recommandé}
+
+Le document de cadrage recommandait le jeu Kaggle \textit{US 2023 Civil Flights, Delays,
+Meteo and Aircrafts} (vols de 2023). Nous avons retenu à la place les données BTS
+\textit{US Flight Delays \& On-Time Performance 2022-2026}~\cite{kaggle_flights}, années
+2025 et 2026, enrichies de la météo Open-Meteo. Ce choix repose sur une comparaison
+mesurée, détaillée dans \texttt{docs/decisions-donnees.md} :
+\begin{itemize}
+  \item les deux jeux proviennent de la \textbf{même source officielle} (BTS) : sur 2023, ils
+  contiennent les mêmes 6\,743\,404 vols et des retards identiques à 100\,\% ;
+  \item le jeu recommandé est une \textbf{version dérivée et appauvrie} : l'heure de départ
+  prévue n'y figure qu'en quatre créneaux, la distance en trois catégories mal étiquetées,
+  et la durée prévue est absente. Le jeu retenu donne ces informations, connues avant le
+  départ, avec précision, et ne présente ni doublons ni étiquettes erronées ;
+  \item à modèle identique (\texttt{HistGradientBoosting}, 400\,000 vols), le jeu retenu
+  enrichi de la météo au départ et à l'arrivée obtient une AUC de 0,727, contre 0,720 pour
+  le jeu recommandé complet ; les caractéristiques des avions, présentes seulement dans ce
+  dernier, n'apportent aucun gain mesurable ($+0{,}0005$ d'AUC) ;
+  \item les années 2025 et 2026 décrivent l'état \textbf{actuel} du trafic, et les combiner
+  couvre toutes les saisons (2026 s'arrête en août).
+\end{itemize}
+Les deux écarts qui en découlent sont assumés : l'absence de caractéristiques des avions,
+et une météo issue d'Open-Meteo plutôt que du fichier météo du jeu recommandé.
+
 \section{Chaîne de constitution des données}
 
 La constitution du jeu de données suit une chaîne reproductible (graine aléatoire fixée à 42,

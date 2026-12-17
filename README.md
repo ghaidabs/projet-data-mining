@@ -43,6 +43,7 @@ DM-PROJECT/
 ├── src/              # fonctions réutilisables (config, prétraitement, métriques)
 ├── models/           # pipeline final (.joblib)
 ├── app/              # api.py et app_streamlit.py
+├── tests/            # tests pytest (pipeline de prétraitement, variables créées)
 ├── reports/
 │   ├── figures/      # figures exportées par les notebooks
 │   ├── tables/       # tableaux (.csv) exportés par les notebooks, repris dans le rapport
@@ -52,6 +53,8 @@ DM-PROJECT/
 ```
 
 ## Installation
+
+Les versions de `requirements.txt` sont figées pour **Python 3.14**. Sous Windows, si plusieurs versions de Python sont installées, créer l'environnement avec `py -3.14 -m venv .venv`.
 
 ```bash
 python -m venv .venv
@@ -75,6 +78,31 @@ Chaque membre utilise **son propre** jeton API Kaggle (kaggle.com → Settings �
 ## Exécution
 
 Les notebooks s'exécutent **dans l'ordre de leur numéro** depuis le dossier `notebooks/`. Les constantes communes (`RANDOM_STATE = 42`, chemins, cible) sont définies dans [src/config.py](src/config.py).
+
+| Ordre | Notebook | Responsable | Entrée | Sorties principales |
+|---|---|---|---|---|
+| 1 | `01_collecte` | M1 | téléchargement Kaggle + API Open-Meteo (**jeton Kaggle requis**, voir ci-dessus) | `data/sample/*.parquet`, `docs/dictionnaire_donnees.*`, `reports/tables/collecte_*` |
+| 2 | `02_exploration` | M2 | `data/sample/flights_sample_meteo.parquet` | `reports/tables/exploration_*`, `reports/figures/exploration_*` |
+| 3 | `03_visualisation` | M3 | idem | `reports/tables/visualisation/`, `reports/figures/visualisation/` |
+| 4 | `04_nettoyage` | M4 | idem | `data/processed/flights_cleaned_m4.parquet` (non versionné), `reports/tables/nettoyage_*` (dont le journal des transformations et le test anti-fuite) |
+| 5 | `05_features` | M5 | sortie de `04_nettoyage` (sinon l'échantillon) | `models/preprocessing_pipeline.joblib`, `reports/tables/features_*` |
+| 6 | `06_clustering` | M6 | `data/sample/flights_sample_meteo.parquet` | `reports/figures/clustering/`, `reports/tables/clustering/` (dont `clustering_aeroports_mapping.csv` : aéroport → cluster, appris sur le train) |
+
+L'échantillon de `data/sample/` étant versionné, **les notebooks 02 à 06 se relancent sans jeton Kaggle** ; seul `01_collecte` nécessite le téléchargement des données brutes. Lancer `04_nettoyage` avant `05_features` : le fichier nettoyé de `data/processed/` n'est pas versionné.
+
+Pour tout relancer de bout en bout sans ouvrir Jupyter (depuis `notebooks/`, environnement activé) :
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace 02_exploration.ipynb 03_visualisation.ipynb 04_nettoyage.ipynb 05_features.ipynb 06_clustering.ipynb
+```
+
+### Tests
+
+Depuis la racine du dépôt :
+
+```bash
+pytest -q tests
+```
 
 ## Rapport
 

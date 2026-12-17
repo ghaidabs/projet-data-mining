@@ -45,7 +45,14 @@
   \large Projet Data Mining --- Méthode CRISP-DM\\[0.3em]
   \normalsize Module Machine Learning \& Data Mining · Ingénieur Informatique GL · 4\textsuperscript{e} année
 }
-\author{M1 \and M2 \and M3 \and M4 \and M5 \and M6}
+\author{
+  Ghaida Ben Salah (M1) \and
+  Minyar Frifita (M2) \and
+  Emna Harzallah (M3) \and
+  Hiba Harrabi (M4) \and
+  Emna Graja (M5) \and
+  Kmar Ben Ayed (M6)
+}
 \date{Décembre 2026}
 
 \begin{document}
@@ -53,16 +60,42 @@
 \maketitle
 \tableofcontents
 
+% --- Répartition du travail (contribution de chaque membre identifiable) ---
+\chapter*{Répartition du travail}
+\addcontentsline{toc}{chapter}{Répartition du travail}
+
+Le projet suit un enchaînement consécutif : chaque membre reçoit le résultat du précédent,
+le complète et le transmet au suivant. Chaque membre a rédigé les chapitres correspondant
+à sa partie ; le code de chacun est identifiable dans l'historique du dépôt Git (une
+branche et une \textit{pull request} par membre).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Rôle} & \textbf{Membre} & \textbf{Contribution (livrable 1)} & \textbf{Chapitres} \\
+\midrule
+M1 & Ghaida Ben Salah & Cadrage, collecte, échantillonnage, jointure météo, dictionnaire des données (\texttt{01\_collecte}) & \ref{chap:introduction}, \ref{chap:comprehension_metier}, \ref{chap:donnees} \\
+M2 & Minyar Frifita & Exploration statistique et qualité des données (\texttt{02\_exploration}) & \ref{chap:exploration} \\
+M3 & Emna Harzallah & Visualisation, corrélations et synthèse descriptive (\texttt{03\_visualisation}) & \ref{chap:visualisation} \\
+M4 & Hiba Harrabi & Nettoyage et détection de fuite de données (\texttt{04\_nettoyage}) & \ref{chap:nettoyage} \\
+M5 & Emna Graja & Feature engineering, sélection de variables, pipeline de prétraitement et tests (\texttt{05\_features}) & \ref{chap:features} \\
+M6 & Kmar Ben Ayed & Clustering, reproductibilité, assemblage du rapport (\texttt{06\_clustering}) & \ref{chap:clustering}, \ref{chap:conclusion_l1} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 % =================== LIVRABLE 1 — Phases 1 à 3 ===================
-\input{sections/01_introduction}           % M1
-\input{sections/02_comprehension_metier}   % M1
-\input{sections/03_donnees}                % M1
-\input{sections/04_exploration}            % M2
-\input{sections/05_visualisation}          % M3
-\input{sections/06_nettoyage}              % M4
-\input{sections/07_features}               % M5
-\input{sections/08_clustering}             % M6
-\input{sections/09_conclusion_l1}          % M6
+\input{sections/01_introduction}           % M1 — Ghaida Ben Salah
+\input{sections/02_comprehension_metier}   % M1 — Ghaida Ben Salah
+\input{sections/03_donnees}                % M1 — Ghaida Ben Salah
+\input{sections/04_exploration}            % M2 — Minyar Frifita
+\input{sections/05_visualisation}          % M3 — Emna Harzallah
+\input{sections/06_nettoyage}              % M4 — Hiba Harrabi
+\input{sections/07_features}               % M5 — Emna Graja
+\input{sections/08_clustering}             % M6 — Kmar Ben Ayed
+\input{sections/09_conclusion_l1}          % M6 — Kmar Ben Ayed
 
 % =================== LIVRABLE 2 — Phases 4 à 6 ===================
 % Sections à ajouter au livrable 2 (modélisation, évaluation, déploiement).
