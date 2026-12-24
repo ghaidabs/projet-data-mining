@@ -1,0 +1,184 @@
+% Livrable 2 — M1
+\chapter{Modèles de référence}
+\label{chap:modeles-reference}
+
+Les retards sont plus fréquents en fin de journée (figure~\ref{fig:vis_heure}).
+Pour évaluer l'apport conjoint du trajet, de la compagnie, du calendrier et
+de la météorologie, nous comparons deux classifieurs à une règle fondée sur
+la seule heure de départ prévue.
+
+\section{Méthodes comparées}
+
+\subsection*{Règles de référence}
+
+La règle majoritaire prédit une arrivée à l'heure pour tous les vols.
+La règle horaire estime le risque à partir des vols dont le départ était
+prévu à la même heure locale. En 2025, le taux de retard atteignait
+12,5\,\% entre 7~h et 8~h, contre 32,8\,\% entre 19~h et 20~h.
+Ces taux sont actualisés avant chaque mois de validation.
+
+\subsection*{Régression logistique}
+
+Pour un vol décrit par \(x=(x_1,\ldots,x_p)\), la régression logistique
+définit un score de retard \(s(x)\) tel que
+\[
+  \log\!\left(\frac{s(x)}{1-s(x)}\right)
+  = \beta_0 + \sum_{j=1}^{p}\beta_j x_j .
+\]
+Le logarithme de la cote de retard est ainsi une fonction affine des variables
+explicatives. La pénalisation \(L_2\) limite l'amplitude des coefficients
+pour réduire le risque de surajustement. Une pondération inversement
+proportionnelle aux effectifs donne le même poids total aux deux classes.
+
+\subsection*{Classifieur bayésien naïf gaussien}
+
+La règle de Bayes permet d'actualiser la probabilité initiale de chaque
+classe à partir des caractéristiques du vol. Le modèle suppose qu'au sein
+de chaque classe, les variables sont indépendantes et suivent chacune une loi
+normale. L'indicateur de pluie illustre les limites de ces deux hypothèses.
+Il est binaire et dépend directement du cumul des précipitations.
+
+\section{Performances en validation temporelle}
+
+Au seuil de \(0{,}5\) défini au chapitre~\ref{chap:protocole}, les deux règles
+de référence atteignent 78,7\,\% d'exactitude sans détecter de retard
+(tableau~\ref{tab:validation-reference}).
+Même aux heures les plus exposées, le taux de retard historique reste
+inférieur au seuil de décision.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Performances moyennes de janvier à mai 2026}
+\label{tab:validation-reference}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Méthode & Exactitude & Précision & Rappel & \(F_1\) & AUC-ROC & AP & Ajustement (s) \\
+\midrule
+Règle majoritaire      & 0,787 & 0,000 & 0,000 & 0,000 & 0,500 & 0,213 & 0,02 \\
+Règle horaire          & 0,787 & 0,000 & 0,000 & 0,000 & 0,611 & 0,271 & 0,02 \\
+Régression logistique  & 0,658 & 0,324 & 0,555 & 0,408 & 0,667 & 0,356 & 2,84 \\
+Bayes naïf gaussien    & 0,703 & 0,335 & 0,397 & 0,362 & 0,654 & 0,330 & 1,16 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+L'heure de départ améliore néanmoins le classement des vols, l'AP passant
+de \(0{,}213\) à \(0{,}271\). La régression logistique obtient la meilleure
+AP chaque mois, avec une moyenne de \(0{,}356\) et un écart-type de \(0{,}038\).
+Son rappel dépasse celui du classifieur bayésien de 15,8~points de pourcentage,
+pour une précision inférieure de 1,1~point.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{modeles/courbes_validation.png}
+\caption{Courbes ROC et précision-rappel des quatre méthodes}
+\label{fig:reference-courbes}
+\end{figure}
+
+La figure~\ref{fig:reference-courbes} montre que l'avantage de la régression
+est particulièrement marqué aux faibles valeurs de rappel. L'AP calculée
+sur les 97\,749~vols regroupés (\(0{,}357\)) diffère légèrement de la moyenne
+mensuelle (\(0{,}356\)), qui accorde le même poids à chaque mois.
+
+\section{Comparaison à nombre d'alertes égal}
+
+Pour isoler la qualité du classement, nous fixons chaque mois le nombre
+d'alertes à celui de la régression au seuil de \(0{,}5\). La règle horaire
+sélectionne alors les vols par ordre décroissant de risque. Au dernier rang,
+le nombre attendu de retards tient compte d'un tirage au sort parmi les ex æquo.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Retards détectés à nombre d'alertes égal}
+\label{tab:alertes-egales}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Mois & Alertes & Règle horaire (espérance) & Régression logistique & Gain estimé \\
+\midrule
+Janvier & 5\,592 & 1\,409,4 & 1\,862 & 452,6 \\
+Février & 5\,900 & 1\,531,9 & 1\,806 & 274,1 \\
+Mars    & 7\,306 & 2\,317,8 & 2\,729 & 411,2 \\
+Avril   & 8\,523 & 2\,296,1 & 2\,477 & 180,9 \\
+Mai     & 8\,646 & 2\,591,8 & 2\,755 & 163,2 \\
+\midrule
+\textbf{Total} & \textbf{35\,967} & \textbf{10\,146,9} & \textbf{11\,629} & \textbf{1\,482,1} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Pour 100~alertes, la régression détecte environ 32~retards, contre 28
+pour la règle horaire (tableau~\ref{tab:alertes-egales}). Le gain est
+positif chaque mois et s'élève à près de 1\,482~retards supplémentaires
+sur la période (\(+14{,}6\,\%\)). Cette comparaison mesure l'apport conjoint
+du modèle et des variables, sans isoler celui de la météorologie.
+
+\section{Analyse des erreurs de classification}
+
+Au seuil commun de \(0{,}5\), la régression logistique détecte 11\,629 des
+20\,847~retards observés, contre 8\,236 pour le classifieur bayésien
+(figure~\ref{fig:reference-matrices}). Ces 3\,393~détections supplémentaires
+s'accompagnent de 7\,968~fausses alertes de plus.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\linewidth]{modeles/matrices_validation.png}
+\caption{Matrices de confusion au seuil de \(0{,}5\)}
+\label{fig:reference-matrices}
+\end{figure}
+
+Pour chaque tranche horaire (tableau~\ref{tab:erreurs-logistique}), le taux
+de faux négatifs est calculé parmi les vols en retard et le taux de faux
+positifs parmi les vols ponctuels.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Erreurs de la régression logistique par tranche horaire}
+\label{tab:erreurs-logistique}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Départ prévu & Retards & Retards manqués & Taux de faux négatifs & Taux de faux positifs \\
+\midrule
+0--5~h   & 267 & 243 & 91,0\,\% & 1,9\,\% \\
+6--11~h  & 5\,684 & 4\,606 & 81,0\,\% & 7,9\,\% \\
+12--17~h & 8\,778 & 3\,092 & 35,2\,\% & 45,5\,\% \\
+18--23~h & 6\,118 & 1\,277 & 20,9\,\% & 63,6\,\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Les vols du matin concentrent près de la moitié des 9\,218~retards manqués.
+Le soir, la régression détecte 79,1\,\% des retards, mais signale aussi
+63,6\,\% des vols ponctuels. Le taux de faux négatifs atteint 74,0\,\%
+en conditions météorologiques ordinaires, contre 32,4\,\% en conditions
+défavorables. Les écarts entre compagnies (55,3\,\% chez Delta et 31,1\,\%
+chez American Airlines) peuvent aussi tenir aux horaires et aux liaisons desservies.
+
+\section{Interprétation des coefficients logistiques}
+
+La figure~\ref{fig:reference-coefficients} compare les treize variables
+standardisées. Toutes choses égales par ailleurs, une hausse d'un écart-type
+de \(x_j\) multiplie la cote de retard \(s(x)/(1-s(x))\) par \(\exp(\beta_j)\).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.91\linewidth]{modeles/coefficients_logistiques.png}
+\caption{Coefficients moyens des variables standardisées}
+\label{fig:reference-coefficients}
+\end{figure}
+
+L'heure de départ prévue présente le coefficient moyen le plus élevé
+(\(+0{,}345\)), soit un rapport de cotes de \(1{,}41\). L'heure d'arrivée
+prévue (\(+0{,}160\)) et la tranche horaire interviennent également dans le
+modèle. Un changement d'horaire modifierait donc plusieurs termes à la fois.
+Comme pour la neige au départ (\(+0{,}126\)) et la température à destination
+(\(-0{,}065\)), ces associations ne permettent pas d'établir de lien causal.
+
+La régression logistique offre le meilleur classement des vols. Au seuil
+de \(0{,}5\), elle émet toutefois 24\,338~fausses alertes. Le choix du seuil
+final dépendra donc du coût relatif des fausses alertes et des retards
+manqués. La pondération des classes impose aussi de vérifier la calibration
+du score avant de l'interpréter comme une probabilité de retard.

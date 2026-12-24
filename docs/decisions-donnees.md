@@ -5,7 +5,7 @@
 > **En bref** : on **n'utilise pas** le dataset « US 2023 Civil Flights » (bordanova) proposé dans le document initial.
 > On utilise le dataset **US Flight Delays & On-Time Performance 2022-2026**, années **2025 + 2026** (jan. 2025 → août 2026),
 > enrichi avec la **météo Open-Meteo** des aéroports de départ et d'arrivée. Pas de caractéristiques des avions.
-> **Statut** : décision prise, dataset **pas encore construit** (M1 s'en occupe, puis prévient M2).
+> **Mise à jour du 23 décembre 2026.** L'échantillon est versionné. Le [protocole du livrable 2](protocole-modelisation.md) fixe le calendrier de validation et de test.
 
 ---
 
@@ -120,21 +120,19 @@ Sur 2026 seul, un **split aléatoire** 80/20 donne AUC = **0,722**, mais un test
 
 **Pourquoi** : les vols d'une même journée partagent leurs retards (orage, problème de contrôle aérien). Avec un split aléatoire, le modèle voit des vols d'une journée dans le train et d'autres de la même journée dans le test ; « mois + jour du mois » identifie la date, donc il apprend « ce jour-là était mauvais », ce qu'on ne peut pas savoir à l'avance. **Les scores en split aléatoire sont optimistes.**
 
-**Options à décider en équipe** :
-1. Jeu de test **temporel** (par exemple les 2-3 derniers mois) : le plus honnête, recommandé ;
-2. sinon, garder le split aléatoire stratifié mais **retirer le jour du mois** des variables et signaler la limite dans le rapport.
+**Décision du livrable 2.** Chaque mois de janvier à mai 2026 est prédit à partir des vols antérieurs. Juin à août 2026 forment le test final. Le découpage aléatoire reste celui des contrôles exploratoires du livrable 1.
 
 ---
 
 ## 5. Limites à mentionner dans le rapport
 
-- La météo utilisée est la météo **observée** du jour, utilisée comme approximation de la **prévision** disponible avant le départ : légèrement optimiste pour les orages non prévus.
+- La météo **observée** du jour représente la **prévision** disponible avant le départ. Les cumuls et les maxima peuvent inclure un épisode survenu après le départ. L'écart de performance avec de véritables prévisions reste à mesurer.
 - Données limitées aux compagnies américaines soumises au reporting BTS et aux vols intérieurs.
 - Le retard reste en partie aléatoire : un AUC autour de 0,70-0,75 est normal pour ce problème.
 
 ---
 
-## 6. Prochaines étapes
+## 6. Calendrier initial du livrable 1 (archive)
 
 | Qui | Quoi |
 |---|---|

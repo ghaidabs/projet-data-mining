@@ -13,7 +13,7 @@
 | Rôle | Nb | Signification |
 |---|---|---|
 | `cible` | 1 | Variable à prédire |
-| `explicative` | 29 | Connue **avant le départ** : utilisable par les modèles |
+| `explicative` | 29 | Variable candidate pour l'analyse et la préparation des données |
 | `exclue` | 25 | À retirer avant l'entraînement (motif ci-dessous) |
 
 Motifs d'exclusion (liste de `docs/decisions-donnees.md` §3) :
@@ -24,8 +24,13 @@ Motifs d'exclusion (liste de `docs/decisions-donnees.md` §3) :
 ⚠️ **Attention aux préfixes** : `dep_hhmm`, `dep_delay_min`, `dep_delayed_15` sont des colonnes **BTS** (fuite), alors que
 les `dep_temperature_…`, `dep_precipitation_…`, etc. sont des colonnes **Open-Meteo** (explicatives).
 
-**Pour M4** : sélectionner les colonnes sans écrire la liste à la main :
+**Livrable 2.** Le [pipeline](../src/features.py) reçoit les **24 colonnes brutes** de `RAW_INPUT_COLUMNS`. Parmi les 29 candidates du dictionnaire, il laisse de côté `flight_number`, `origin_state`, `dest_state`, `year` et `month`. Le mois est dérivé de `flight_date`. Utiliser [`load_l2_dataset()`](../src/preprocessing.py) pour charger ces entrées avec la cible. La météo journalière observée sert d'approximation des prévisions et peut inclure des événements postérieurs au départ, comme l'explique le [protocole](protocole-modelisation.md).
+
+**Nettoyage du livrable 1 (M4).** Pour sélectionner les colonnes candidates à partir du dictionnaire, exécuter ce code depuis la racine avec l'échantillon chargé dans `df`.
+
 ```python
+import pandas as pd
+
 dico = pd.read_csv("docs/dictionnaire_donnees.csv")
 FEATURES = dico.loc[dico["role"] == "explicative", "colonne"].tolist()
 LEAKAGE = dico.loc[dico["motif_exclusion"] == "fuite", "colonne"].tolist()

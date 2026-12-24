@@ -1,0 +1,77 @@
+modele,dimension,groupe,vols,retards,fn,fp,taux_fn,taux_fp
+Toujours à l'heure,compagnie,NK,1479,494,494,0,1,0
+Toujours à l'heure,compagnie,OO,11984,2498,2498,0,1,0
+Toujours à l'heure,compagnie,WN,19567,4335,4335,0,1,0
+Toujours à l'heure,compagnie,AS,4546,818,818,0,1,0
+Toujours à l'heure,compagnie,OH,3292,825,825,0,1,0
+Toujours à l'heure,compagnie,UA,11505,2155,2155,0,1,0
+Toujours à l'heure,compagnie,DL,14179,2473,2473,0,1,0
+Toujours à l'heure,compagnie,AA,13692,3229,3229,0,1,0
+Toujours à l'heure,compagnie,F9,2975,741,741,0,1,0
+Toujours à l'heure,compagnie,YX,5068,1062,1062,0,1,0
+Toujours à l'heure,compagnie,MQ,4413,819,819,0,1,0
+Toujours à l'heure,compagnie,B6,3257,914,914,0,1,0
+Toujours à l'heure,compagnie,G4,1792,484,484,0,1,0
+Heure seule,compagnie,NK,1479,494,494,0,1,0
+Heure seule,compagnie,OO,11984,2498,2498,0,1,0
+Heure seule,compagnie,WN,19567,4335,4335,0,1,0
+Heure seule,compagnie,AS,4546,818,818,0,1,0
+Heure seule,compagnie,OH,3292,825,825,0,1,0
+Heure seule,compagnie,UA,11505,2155,2155,0,1,0
+Heure seule,compagnie,DL,14179,2473,2473,0,1,0
+Heure seule,compagnie,AA,13692,3229,3229,0,1,0
+Heure seule,compagnie,F9,2975,741,741,0,1,0
+Heure seule,compagnie,YX,5068,1062,1062,0,1,0
+Heure seule,compagnie,MQ,4413,819,819,0,1,0
+Heure seule,compagnie,B6,3257,914,914,0,1,0
+Heure seule,compagnie,G4,1792,484,484,0,1,0
+Logistique,compagnie,NK,1479,494,238,306,0.481781377,0.310659898
+Logistique,compagnie,OO,11984,2498,1310,2627,0.524419536,0.27693443
+Logistique,compagnie,WN,19567,4335,2016,3884,0.465051903,0.254989496
+Logistique,compagnie,AS,4546,818,416,1275,0.508557457,0.342006438
+Logistique,compagnie,OH,3292,825,241,1229,0.292121212,0.498175922
+Logistique,compagnie,UA,11505,2155,1019,2543,0.472853828,0.27197861
+Logistique,compagnie,DL,14179,2473,1367,2787,0.552769915,0.238083034
+Logistique,compagnie,AA,13692,3229,1005,4773,0.311241871,0.456178916
+Logistique,compagnie,F9,2975,741,275,1103,0.371120108,0.493733214
+Logistique,compagnie,YX,5068,1062,485,1202,0.456685499,0.300049925
+Logistique,compagnie,MQ,4413,819,393,929,0.47985348,0.258486366
+Logistique,compagnie,B6,3257,914,292,1106,0.319474836,0.472044388
+Logistique,compagnie,G4,1792,484,161,574,0.332644628,0.43883792
+Bayes gaussien,compagnie,NK,1479,494,342,193,0.692307692,0.195939086
+Bayes gaussien,compagnie,OO,11984,2498,1697,1313,0.679343475,0.138414506
+Bayes gaussien,compagnie,WN,19567,4335,3128,1946,0.721568627,0.127757353
+Bayes gaussien,compagnie,AS,4546,818,588,648,0.718826406,0.173819742
+Bayes gaussien,compagnie,OH,3292,825,146,1585,0.176969697,0.642480746
+Bayes gaussien,compagnie,UA,11505,2155,1467,1352,0.680742459,0.14459893
+Bayes gaussien,compagnie,DL,14179,2473,1736,1698,0.701981399,0.145053819
+Bayes gaussien,compagnie,AA,13692,3229,1979,2114,0.612883246,0.202045302
+Bayes gaussien,compagnie,F9,2975,741,109,1668,0.147098516,0.746642793
+Bayes gaussien,compagnie,YX,5068,1062,680,728,0.640301318,0.181727409
+Bayes gaussien,compagnie,MQ,4413,819,575,401,0.702075702,0.111574847
+Bayes gaussien,compagnie,B6,3257,914,136,1573,0.148796499,0.671361502
+Bayes gaussien,compagnie,G4,1792,484,28,1151,0.0578512397,0.879969419
+Toujours à l'heure,depart,nuit (0-5h),2920,267,267,0,1,0
+Toujours à l'heure,depart,matin (6-11h),38344,5684,5684,0,1,0
+Toujours à l'heure,depart,apres-midi (12-17h),34989,8778,8778,0,1,0
+Toujours à l'heure,depart,soir (18-23h),21496,6118,6118,0,1,0
+Heure seule,depart,nuit (0-5h),2920,267,267,0,1,0
+Heure seule,depart,matin (6-11h),38344,5684,5684,0,1,0
+Heure seule,depart,apres-midi (12-17h),34989,8778,8778,0,1,0
+Heure seule,depart,soir (18-23h),21496,6118,6118,0,1,0
+Logistique,depart,nuit (0-5h),2920,267,243,51,0.91011236,0.0192235205
+Logistique,depart,matin (6-11h),38344,5684,4606,2571,0.810344828,0.078720147
+Logistique,depart,apres-midi (12-17h),34989,8778,3092,11938,0.352244247,0.455457632
+Logistique,depart,soir (18-23h),21496,6118,1277,9778,0.208728343,0.635843413
+Bayes gaussien,depart,nuit (0-5h),2920,267,247,34,0.925093633,0.0128156804
+Bayes gaussien,depart,matin (6-11h),38344,5684,4164,4626,0.732582688,0.141641151
+Bayes gaussien,depart,apres-midi (12-17h),34989,8778,5310,6431,0.604921394,0.245355004
+Bayes gaussien,depart,soir (18-23h),21496,6118,2890,5279,0.472376594,0.343282612
+Toujours à l'heure,meteo,ordinaire,37735,5913,5913,0,1,0
+Toujours à l'heure,meteo,défavorable,60014,14934,14934,0,1,0
+Heure seule,meteo,ordinaire,37735,5913,5913,0,1,0
+Heure seule,meteo,défavorable,60014,14934,14934,0,1,0
+Logistique,meteo,ordinaire,37735,5913,4376,4453,0.740064265,0.139934636
+Logistique,meteo,défavorable,60014,14934,4842,19885,0.324226597,0.441104703
+Bayes gaussien,meteo,ordinaire,37735,5913,5385,1656,0.910705226,0.0520394695
+Bayes gaussien,meteo,défavorable,60014,14934,7226,14714,0.483862328,0.326397516
