@@ -1,0 +1,98 @@
+% Livrable 2 — M1
+\chapter{Protocole de modélisation}
+\label{chap:protocole}
+
+L'objectif est d'estimer, avant le départ, le risque qu'un vol arrive avec
+au moins 15~minutes de retard. Dans ce problème de classification binaire,
+les vols en retard constituent la classe positive
+(chapitre~\ref{chap:comprehension_metier}). Le protocole évalue la capacité
+des modèles à détecter ces retards au cours des mois suivants.
+
+\section{Validation temporelle à fenêtre croissante}
+
+Le découpage aléatoire de l'étude exploratoire répartissait les vols de
+chacune des 608~journées entre apprentissage et évaluation. Une même
+perturbation locale pouvait donc affecter des vols des deux ensembles,
+au risque de surestimer les performances sur des vols futurs.
+
+Nous retenons une validation temporelle à fenêtre croissante~\cite{sklearn_temporal}.
+Les modèles sont d'abord ajustés sur les vols de 2025, puis évalués sur ceux
+de janvier 2026. Chaque mois évalué rejoint ensuite l'ensemble d'apprentissage
+pour la prévision du mois suivant (tableau~\ref{tab:l2-calendrier}).
+Chacun des 97\,749~vols de validation reçoit ainsi une seule prédiction par modèle.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Calendrier de validation temporelle}
+\label{tab:l2-calendrier}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Apprentissage} & \multicolumn{2}{c}{Validation} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Mois évalué & Fin de période & Vols & Vols & Taux de retard \\
+\midrule
+Janvier 2026 & 31/12/2025 & 239\,528 & 18\,009 & 21,1\,\% \\
+Février 2026 & 31/01/2026 & 257\,537 & 17\,492 & 19,8\,\% \\
+Mars 2026    & 28/02/2026 & 275\,029 & 20\,621 & 24,2\,\% \\
+Avril 2026   & 31/03/2026 & 295\,650 & 20\,585 & 19,9\,\% \\
+Mai 2026     & 30/04/2026 & 316\,235 & 21\,042 & 21,3\,\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Sur les 400\,000~vols étudiés, les 62\,723~vols de juin à août 2026 sont
+réservés au test final. Une fois le seuil de décision fixé, le modèle retenu
+sera réentraîné sur les 337\,277~vols de janvier 2025 à mai 2026. La portée
+du test restera limitée à un seul été, déjà examiné lors de l'analyse exploratoire.
+
+\section{Sélection et transformation des variables}
+
+La sélection initiale reposait en partie sur des vols de 2026. Pour éviter
+que les retards observés en validation n'influencent le choix des variables,
+nous appliquons les critères du chapitre~\ref{chap:features} à un échantillon
+de 100\,000~vols de 2025.
+
+L'information mutuelle mesure la dépendance entre chaque variable et la
+cible, y compris en présence de relations non linéaires. L'importance
+estimée par une forêt aléatoire tient également compte des interactions
+entre variables. Après élimination des redondances, nous retenons 24~variables
+sur les 38~candidates. Cette sélection reste fixe pendant les cinq mois.
+Elle diffère de la liste initiale de 25~variables par l'exclusion du cumul de
+neige à destination. Nous écartons également les profils d'aéroports du
+chapitre~\ref{chap:clustering}, car ils reposent sur des taux de retard
+issus du découpage aléatoire.
+
+L'écrêtage limite l'influence des valeurs extrêmes et la standardisation
+ramène les mesures numériques à une échelle commune. Chaque aéroport et
+chaque liaison sont représentés par leur part dans le trafic observé.
+Pour éviter les fuites d'information, nous estimons les paramètres de ces
+transformations sur les seuls vols antérieurs au mois évalué~\cite{sklearn_leakage}.
+
+Les observations météorologiques journalières d'Open-Meteo~\cite{openmeteo}
+peuvent inclure des précipitations survenues après le décollage. Les résultats
+correspondent donc à une simulation rétrospective. Pour évaluer le modèle en
+conditions réelles, il faudrait disposer des prévisions archivées émises
+avant chaque départ.
+
+\section{Critères d'évaluation}
+
+En validation, environ un vol sur cinq arrive en retard. Une exactitude élevée
+peut donc masquer un grand nombre de retards non détectés. Pour le voyageur,
+un retard non signalé peut compromettre une correspondance, tandis qu'une
+fausse alerte peut entraîner un changement de trajet inutile.
+
+Une alerte est émise dès que le score atteint le seuil initial de \(0{,}5\).
+La \emph{précision} mesure la proportion d'alertes justifiées et le
+\emph{rappel} la proportion de retards détectés. Le score \(F_1\) est leur
+moyenne harmonique. En l'absence d'alerte, la précision vaut zéro par convention.
+
+Pour évaluer le classement indépendamment du seuil, la précision moyenne
+(\emph{Average Precision}, AP) pondère chaque valeur de précision par le
+gain de rappel correspondant. L'aire sous la courbe ROC (AUC-ROC) mesure
+la capacité du modèle à attribuer un score plus élevé aux vols en retard
+qu'aux vols ponctuels.
+
+Chaque mois a le même poids dans le calcul des moyennes. Les périodes
+d'apprentissage se recouvrant, l'écart-type décrit la variabilité mensuelle
+des performances. Les matrices de confusion cumulent les effectifs des cinq mois.

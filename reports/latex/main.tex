@@ -45,6 +45,7 @@
 
 % Préambule requis : \usepackage[T1]{fontenc}, graphicx, setspace
 % Préambule requis : \usepackage[T1]{fontenc}, graphicx, setspace
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 	\centering
 	\singlespacing
@@ -77,7 +78,7 @@
 	\vspace{0.6cm}
 	{\fontsize{26}{32}\selectfont\bfseries Prévision des retards de vols\par}
 	\vspace{0.35cm}
-	{\large\itshape Livrable 1\par}
+	{\large\itshape Livrables 1 et 2 -- version de travail\par}
 	\vspace{0.5cm}
 	\rule{\linewidth}{0.8pt}\par
 	
@@ -99,8 +100,12 @@
 	\vspace*{\stretch{3}}
 	{Année universitaire 2026--2027\par}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
+\begingroup
+\setstretch{1.10}
 \tableofcontents
+\endgroup
 
 % --- Répartition du travail (contribution de chaque membre identifiable) ---
 \chapter*{Répartition du travail}
@@ -118,7 +123,7 @@ branche et une \textit{pull request} par membre).
 \toprule
 \textbf{Membre} & \textbf{Contribution} & \textbf{Chapitres} \\
 \midrule
-Ghaida Ben Salah & Cadrage, collecte, échantillonnage, jointure météo, dictionnaire des données & \ref{chap:introduction}, \ref{chap:comprehension_metier}, \ref{chap:donnees} \\
+Ghaida Ben Salah & Cadrage, données, validation temporelle, règle horaire, régression logistique et Bayes naïf & \ref{chap:introduction}--\ref{chap:donnees}, \ref{chap:protocole}, \ref{chap:modeles-reference} \\
 \addlinespace[0.4em]
 Minyar Frifita & Exploration statistique et qualité des données & \ref{chap:exploration} \\
 \addlinespace[0.4em]
@@ -128,7 +133,7 @@ Hiba Harrabi & Nettoyage et détection de fuite de données & \ref{chap:nettoyag
 \addlinespace[0.4em]
 Emna Graja & Feature engineering, sélection de variables, pipeline de prétraitement et tests & \ref{chap:features} \\
 \addlinespace[0.4em]
-Kmar Ben Ayed & Clustering, reproductibilité, assemblage du rapport& \ref{chap:clustering}, \ref{chap:conclusion_l1} \\
+Kmar Ben Ayed & Clustering, reproductibilité et assemblage du premier livrable & \ref{chap:clustering} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -142,12 +147,13 @@ Kmar Ben Ayed & Clustering, reproductibilité, assemblage du rapport& \ref{chap:
 \input{sections/06_nettoyage}              % M4 — Hiba Harrabi
 \input{sections/07_features}               % M5 — Emna Graja
 \input{sections/08_clustering}             % M6 — Kmar Ben Ayed
-\input{sections/09_conclusion_l1}          % M6 — Kmar Ben Ayed
 
 % =================== LIVRABLE 2 — Phases 4 à 6 ===================
-% Sections à ajouter au livrable 2 (modélisation, évaluation, déploiement).
+\input{sections/09_protocole_modelisation} % M1
+\input{sections/10_modeles_de_reference}   % M1
 
 % =================== Références ===================
+\setlength{\emergencystretch}{2em}
 \printbibliography[heading=bibintoc, title={Références}]
 
 \end{document}
