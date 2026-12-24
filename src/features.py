@@ -1,6 +1,8 @@
 """Feature engineering et pipeline de prétraitement (M5).
 
-Utilisation par toute l'équipe (livrable 2) :
+Pour le livrable 2, utiliser src.preprocessing et src.splitting.
+Les deux livrables partagent les règles définies dans src.feature_selection.
+Exemple historique (livrable 1) :
 
     import sys; sys.path.append("..")
     from src.features import (load_model_dataset, split_train_test,
@@ -12,12 +14,12 @@ Utilisation par toute l'équipe (livrable 2) :
     X_train_t = prep.fit_transform(X_train, y_train)   # fit sur le TRAIN seulement
     X_test_t = prep.transform(X_test)
 
-    # ou directement dans un modèle (recommandé, aucune fuite possible) :
+    # ou directement dans un modèle :
     model = Pipeline([("prep", build_preprocessing_pipeline()), ("clf", LogisticRegression())])
 
 Principes :
-- toutes les variables créées ne dépendent que d'informations connues AVANT le départ
-  (date, heures prévues, route, distance, météo du jour) ;
+- les horaires sont planifiés. La météo observée du jour sert de substitut aux
+  prévisions et peut contenir des observations postérieures au départ ;
 - tout ce qui s'apprend sur les données (moyenne/écart-type, fréquences) est appris
   uniquement sur le train, à l'intérieur du Pipeline ;
 - le Pipeline prend en entrée les colonnes brutes explicatives (RAW_INPUT_COLUMNS),
@@ -37,7 +39,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from src.config import PROCESSED_DIR, RANDOM_STATE, SAMPLE_DIR, TARGET, TEST_SIZE
 
 # --------------------------------------------------------------------------- #
-# 1. Colonnes brutes en entrée du pipeline (toutes connues avant le départ)
+# 1. Colonnes brutes en entrée du pipeline (météo observée comme approximation)
 # --------------------------------------------------------------------------- #
 WEATHER_VARS = [
     "temperature_2m_mean", "temperature_2m_min", "temperature_2m_max",
@@ -85,7 +87,7 @@ _HOLIDAY_SET = set(_HOLIDAYS.normalize())
 # --------------------------------------------------------------------------- #
 # 3. Création des variables (sans état : aucune statistique apprise ici)
 # --------------------------------------------------------------------------- #
-def _hour_from_hhmm(s: pd.Series) -> pd.Series:
+def hour_from_hhmm(s: pd.Series) -> pd.Series:
     """hhmm (ex. 25 -> 0, 1430 -> 14) en heure 0..23."""
     return (pd.to_numeric(s, errors="coerce").astype("float64") // 100 % 24)
 
@@ -110,7 +112,7 @@ class FeatureCreator(BaseEstimator, TransformerMixin):
         date = pd.to_datetime(df["flight_date"]).dt.normalize()
         df["month"] = date.dt.month.astype("int16")
         df["season"] = date.dt.month.map(SEASONS)
-        df["day_of_week"] = date.dt.dayofweek.astype("int16")          # 0 = lundi
+        df["day_of_week"] = date.dt.day_of_week.astype("int16")        # 0 = lundi
         df["is_weekend"] = (df["day_of_week"] >= 5).astype("int8")
         df["is_holiday"] = date.isin(_HOLIDAY_SET).astype("int8")
         df["is_day_before_holiday"] = (date + pd.Timedelta(days=1)).isin(_HOLIDAY_SET).astype("int8")
@@ -120,8 +122,8 @@ class FeatureCreator(BaseEstimator, TransformerMixin):
         ).astype("int8")
 
         # --- Heure (planifiée, jamais réelle) --------------------------------------
-        df["sched_dep_hour"] = _hour_from_hhmm(df["sched_dep_hhmm"])
-        df["sched_arr_hour"] = _hour_from_hhmm(df["sched_arr_hhmm"])
+        df["sched_dep_hour"] = hour_from_hhmm(df["sched_dep_hhmm"])
+        df["sched_arr_hour"] = hour_from_hhmm(df["sched_arr_hhmm"])
         df["is_peak_hour"] = df["sched_dep_hour"].isin(PEAK_HOURS).astype("int8")
         df["dep_time_of_day"] = pd.cut(df["sched_dep_hour"], TIME_BINS, labels=TIME_LABELS).astype("object")
 
@@ -210,7 +212,7 @@ class FrequencyEncoder(BaseEstimator, TransformerMixin):
 
 
 # --------------------------------------------------------------------------- #
-# 5. Liste finale de variables (issue de la sélection du notebook 05)
+# 5. Variables du livrable 1 uniquement (notebook 05)
 # --------------------------------------------------------------------------- #
 # Résultat de la sélection (notebooks/05_features.ipynb §4, règle : MI > 0,001 ou importance > sonde
 # de bruit, puis suppression des redondances |r| > 0,90). 25 variables retenues sur 38 candidates.
@@ -232,17 +234,21 @@ FREQUENCY_FEATURES = ["origin", "dest", "route"]
 FINAL_FEATURES = BINARY_FEATURES + NUMERIC_FEATURES + ONEHOT_FEATURES + FREQUENCY_FEATURES
 
 
-def build_preprocessing_pipeline() -> Pipeline:
+def build_preprocessing_pipeline(
+    *, binary=BINARY_FEATURES, numeric=NUMERIC_FEATURES,
+    onehot=ONEHOT_FEATURES, frequency=FREQUENCY_FEATURES,
+) -> Pipeline:
     """Pipeline de prétraitement non entraîné : création des variables + encodage + normalisation.
 
-    À utiliser APRÈS le découpage train/test (fit sur le train uniquement).
+    Les listes par défaut reproduisent le livrable 1. Pour le livrable 2, le
+    constructeur commun fournit les groupes issus de la sélection sur 2025.
     """
     column_transformer = ColumnTransformer(
         transformers=[
-            ("binary", "passthrough", BINARY_FEATURES),
-            ("num", StandardScaler(), NUMERIC_FEATURES),
-            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False), ONEHOT_FEATURES),
-            ("freq", FrequencyEncoder(columns=FREQUENCY_FEATURES), FREQUENCY_FEATURES),
+            ("binary", "passthrough", binary),
+            ("num", StandardScaler(), numeric),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False), onehot),
+            ("freq", FrequencyEncoder(columns=frequency), frequency),
         ],
         remainder="drop",
         verbose_feature_names_out=False,
@@ -251,7 +257,7 @@ def build_preprocessing_pipeline() -> Pipeline:
 
 
 # --------------------------------------------------------------------------- #
-# 6. Chargement et découpage (protocole commun de l'équipe)
+# 6. Chargement des données et découpage exploratoire du livrable 1
 # --------------------------------------------------------------------------- #
 def load_model_dataset(prefer_cleaned: bool = True) -> pd.DataFrame:
     """Charge le jeu de M4 (data/processed/flights_cleaned_m4.parquet) s'il existe.
@@ -272,7 +278,7 @@ def load_model_dataset(prefer_cleaned: bool = True) -> pd.DataFrame:
 
 
 def split_train_test(df: pd.DataFrame, temporal: bool = False):
-    """Découpage commun 80/20.
+    """Découpage exploratoire 80/20 du livrable 1. Pour L2, voir src.splitting.
 
     - temporal=False (défaut, protocole du cahier des charges) : aléatoire stratifié, random_state = 42 ;
     - temporal=True : les 20 % de vols les plus récents forment le test (option « honnête »,

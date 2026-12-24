@@ -8,8 +8,10 @@ from pathlib import Path
 
 # --- Reproductibilité ---
 RANDOM_STATE = 42
-TEST_SIZE = 0.20  # découpage stratifié 80/20 (protocole commun, livrable 2)
-CV_FOLDS = 5      # validation croisée stratifiée à 5 plis
+TEST_SIZE = 0.20  # découpage exploratoire du livrable 1 uniquement
+CV_FOLDS = 5      # cinq mois successifs en validation (livrable 2)
+VALIDATION_START = "2026-01-01"
+TEST_START = "2026-06-01"
 
 # --- Variable cible ---
 TARGET = "class"            # 1 = retard à l'arrivée >= 15 min, 0 sinon
